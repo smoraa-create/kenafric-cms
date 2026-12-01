@@ -59244,8 +59244,8 @@ function fixOne(el,fs0){
  if(typeof AD==='undefined'||typeof adRender!=='function')return;
  var STAT=[
   {t:'Demonstrated independently',d:'Performed the experience on your own.',dm:'Performed the experience on their own.',yes:true,max:5},
+  {t:'Demonstrated partially',d:'Performed some parts of the experience.',yes:true,max:2},
   {t:'Demonstrated with support',d:'Performed with guidance or occasional support.',yes:true,max:2},
-  {t:'Partially demonstrated',d:'Performed some parts of the experience.',yes:true,max:2},
   {t:'Not yet demonstrated',d:'Has not yet performed this experience.',yes:false,max:0}];
  var SHORT={1:'Minimal understanding. Needs significant guidance and supervision.',2:'Basic understanding. Needs support; inconsistent in challenging situations.',3:'Required level. Works independently and delivers expected results.',4:'Strong. Handles complex situations and can guide others.',5:'Mastery. Develops best practices and coaches others.'};
  var PEND=new Map();
@@ -59283,7 +59283,7 @@ function fixOne(el,fs0){
   [].forEach.call(d.querySelectorAll('p'),function(x){
    var b=x.querySelector('b');if(!b)return;var lab=b.textContent.trim().replace(/:$/,'');
    var rest=x.innerHTML.replace(/^[\s\S]*?<\/b>/i,'').replace(/<br\s*\/?>/gi,'||N||');var t=plain(rest).replace(/\|\|N\|\|/g,'\n').trim();
-   if(/^Status$/i.test(lab)){found=true;STAT.forEach(function(s,i){if(s.t.toLowerCase()===t.toLowerCase())p.st=i;});if(/^no opportunity to demonstrate$/i.test(t))p.st=3;}
+   if(/^Status$/i.test(lab)){found=true;STAT.forEach(function(s,i){if(s.t.toLowerCase()===t.toLowerCase())p.st=i;});if(/^partially demonstrated$/i.test(t))p.st=1;if(/^no opportunity to demonstrate$/i.test(t))p.st=3;}
    else if(/^What (I did|I do|the employee (did|does))$/i.test(lab)){found=true;p.what=t;}
    else if(/^How often/i.test(lab)){found=true;p.how=t;}
    else if(/^Result/i.test(lab)){found=true;p.result=t;}
@@ -59320,6 +59320,7 @@ function fixOne(el,fs0){
   var st=p.st,max;
   if(st<0)max=0;
   else if(!STAT[st].yes)max=0;
+  else if(STAT[st].t==='Demonstrated partially')max=(whatOk&&howOk&&measured&&(proof||!req))?3:2;
   else if(STAT[st].max<5)max=STAT[st].max;
   else max=(whatOk&&howOk&&measured&&(proof||!req)&&!hi.once)?5:(((whatOk?1:0)+(howOk?1:0)+(measured?1:0))>=2?3:2);
   if(req&&!proof&&st===0&&max>2)max=2;
@@ -59431,7 +59432,7 @@ function fixOne(el,fs0){
   var h='<div class="eg-meter"><div class="eg-mh"><b>Evidence strength</b><span style="color:'+BARC[f]+'">'+BARL[f]+(bad?' after file check':'')+'</span></div><div class="eg-bars">';
   for(var i=1;i<=4;i++)h+='<div style="background:'+(i<=f?BARC[f]:'#e2e8f0')+'"></div>';
   h+='</div><div class="eg-bl"><span>Weak</span><span>Fair</span><span>Good</span><span>Strong</span></div>';
-  var up=(g.p.st===1||g.p.st===2)?2:ev.max;
+  var up=(g.p.st===2)?2:ev.max;
   if(up>0)h+='<div class="eg-up">Supports up to rating '+up+' ('+LABEL[up]+').</div>';
   if(g.ai){
    if(!g.ai.done)h+='<div class="eg-ai">'+(g.ai.run?'Reading your file...':'Your file will be read in a moment...')+'</div>';
@@ -59475,7 +59476,9 @@ function fixOne(el,fs0){
    if(gst<0)nt='Choose a Demonstrated option to unlock the ratings.';
    else if(gst>=3)nt='No rating is needed for this answer.';
    else if(gst===0)nt=(rl.req&&!ev.proof)?'Ratings 3 to 5 need a file or link. Required for this experience.':(ev.max===2?'Ratings 3 to 5 unlock with more evidence below.':(ev.max<5?'Ratings 4 and 5 unlock with the evidence below.':'All ratings are open.'));
+   else if(gst===1)nt=ev.max>=3?'Rating 3 is open. Ratings 4 and 5 need Demonstrated independently.':'Rating 3 unlocks when all the evidence is filled in. Ratings 4 and 5 need Demonstrated independently.';
    else nt='Ratings 3 to 5 are available only when Demonstrated independently.';
+
    rn.textContent=nt;
   }
   var msg=panel.querySelector('.eg-msg');
@@ -59484,7 +59487,9 @@ function fixOne(el,fs0){
   else{
    var m='';
    if(g.clearedFrom&&g.clearedFrom>ev.max)m='Rating '+g.clearedFrom+' ('+LABEL[g.clearedFrom]+') was removed because it is higher than this answer and evidence support. ';
-   if(g.p.st===1||g.p.st===2)m+='With support or partly demonstrated, choose 1 (Basic) or 2 (Developing).';
+   if(g.p.st===2)m+='With support, choose 1 (Basic) or 2 (Developing).';
+   else if(g.p.st===1&&ev.max<3)m+='Demonstrated partially: the highest rating is 2 (Developing). Rating 3 (Proficient) opens when what you did, how often and for how long, and a measured result are filled in'+(rl.req?', with a file or link as proof':'')+'.';
+   else if(g.p.st===1)m+='Demonstrated partially: rating 3 (Proficient) is open. Ratings 4 and 5 need Demonstrated independently.';
    else if(rl.req&&!ev.proof)m+='Supporting proof is required because this experience is '+rl.why+'. Add a file or link to rate 3 (Proficient) or higher. Until then the highest rating is 2 (Developing).';
    else if(g.p.st===0&&ev.max===2)m+='Rating 3 and above needs what you did plus either how often and for how long, or a measured result.';
    else if(ev.max<5)m+=(ev.once?'Done once: the highest rating is 3 (Proficient). Show how often and for how long to go higher.':(rl.req?'Ratings 4 and 5 stay locked until how often and for how long, a measured result and proof are all filled in.':'Ratings 4 and 5 stay locked until what you did, how often and for how long, and a measured result are filled in.'));
@@ -59652,6 +59657,91 @@ function fixOne(el,fs0){
    host.after(bar);bar.after(chip);chip.after(w);
   });
   strip();
+ }
+ var old=srRender;
+ srRender=function(s){var r=old.apply(this,arguments);try{decorate(s);}catch(e){}return r;};
+})();
+</script>
+<style id="cms-hr-return-v1-css">
+#srRoot .hrr{background:#fff7ed;border:1.5px solid #fdba74;border-radius:12px;padding:12px 14px;margin:12px 0}
+#srRoot .hrr h3{margin:0 0 4px;font-size:15px;color:#9a3412}
+#srRoot .hrr p{margin:0 0 8px;font-size:13px;color:#7c2d12;max-width:none}
+#srRoot .hrr .hrr-btns{display:flex;gap:8px;flex-wrap:wrap}
+#srRoot .hrr button{border:0;border-radius:9px;padding:9px 13px;font:700 13px/1.2 system-ui;cursor:pointer;background:#ea580c;color:#fff}
+#srRoot .hrr button.sec{background:#fff;color:#9a3412;border:1.5px solid #fdba74}
+#srRoot .hrr button:disabled{opacity:.55;cursor:default}
+#srRoot .hrr .hrr-form{margin-top:10px;background:#fff;border:1px solid #fed7aa;border-radius:10px;padding:10px}
+#srRoot .hrr .hrr-form b{display:block;font-size:13px;color:#7c2d12;margin-bottom:6px}
+#srRoot .hrr textarea{width:100%;box-sizing:border-box;min-height:64px;border:1.5px solid #cbd5e1;border-radius:8px;padding:8px;font:inherit;font-size:13px}
+#srRoot .hrr input[type=date]{border:1.5px solid #cbd5e1;border-radius:8px;padding:6px 8px;font:inherit;font-size:13px}
+#srRoot .hrr .hrr-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px}
+#srRoot .hrr .hrr-msg{margin-top:8px;font-size:13px;font-weight:600}
+#srRoot .hrr .hrr-ok{color:#166534}
+#srRoot .hrr .hrr-bad{color:#b91c1c}
+</style>
+<script id="cms-hr-return-v1">
+(function(){
+ 'use strict';
+ if(window.__cmsHrReturnV1)return;
+ window.__cmsHrReturnV1=true;
+ if(typeof srRender!=='function'||typeof srSelected!=='function')return;
+ var LABELS={'Self':'employee self assessment','Manager':'manager assessment','Prospective Self':'employee prospective assessment','Prospective':'manager prospective assessment'};
+ function esc(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+ function isHR(){try{return ['hr','hohr'].indexOf(APP.currentRole)>=0;}catch(e){return false;}}
+ function today(plus){var d=new Date();var s=d.toLocaleDateString('en-CA',{timeZone:'Africa/Nairobi'});var p=s.split('-').map(Number);var t=new Date(Date.UTC(p[0],p[1]-1,p[2]+(plus||0)));return t.toISOString().slice(0,10);}
+ function groups(s){
+  var types=s.kind==='current'?['Self','Manager']:['Prospective Self','Prospective'];var out=[];
+  types.forEach(function(t){var g=srSelected(s,t);if(g&&g.rows&&g.rows[0]&&g.rows[0].assessment_id)out.push({type:t,id:g.rows[0].assessment_id,round:g.round});});
+  return out;
+ }
+ function say(bar,text,ok){var m=bar.querySelector('.hrr-msg');if(m){m.className='hrr-msg '+(ok?'hrr-ok':'hrr-bad');m.textContent=text;}}
+ async function send(bar,s,g){
+  var reason=String((bar.querySelector('.hrr-reason')||{}).value||'').trim();
+  var due=String((bar.querySelector('.hrr-due')||{}).value||'');
+  if(reason.length<10){say(bar,'Give a reason of at least 10 characters.',false);return;}
+  if(!due||due<today(0)){say(bar,'Choose today or a future deadline.',false);return;}
+  var who=s.name||'this person';
+  if(!confirm('Return the '+LABELS[g.type]+' of '+who+'? A fresh invitation in the new format is sent now, with the previous answers filled in. The submitted assessment is kept.'))return;
+  var btns=bar.querySelectorAll('button');[].forEach.call(btns,function(b){b.disabled=true;});
+  var redoDone=false;
+  try{
+   say(bar,'Recording the return...',true);
+   var q=await _supabase.rpc('cms_hr_return_assessment',{p_assessment_id:g.id,p_reason:reason});
+   if(q.error)throw Error(q.error.message);
+   var r=q.data;redoDone=true;
+   say(bar,'Sending the fresh invitation...',true);
+   var dir=await ihAll('directory',500);
+   var emp=dir.find(function(e){return e.employee_id===r.employee_id;});
+   if(!emp)throw Error('Employee record not found.');
+   await ihRPC('issue',{id:crypto.randomUUID(),kind:r.kind,employee_row_id:emp.id,expected_company:emp.company||'',expected_department:emp.department||'',
+    manager_id:String(r.kind).indexOf('manager_')===0?r.recipient_id:null,position_id:r.position_id,due_date:due,
+    instructions:'Returned by HR for the new assessment format. Your previous answers are already filled in. Reason: '+reason.slice(0,400)});
+   say(bar,'Done. A fresh invitation was sent to '+r.recipient_email+' with the deadline '+due+'. Their previous answers are filled in.',true);
+   var f=bar.querySelector('.hrr-form');if(f)f.style.display='none';
+   [].forEach.call(bar.querySelectorAll('[data-hrr]'),function(b){b.disabled=true;});
+  }catch(e){
+   [].forEach.call(btns,function(b){b.disabled=false;});
+   say(bar,(redoDone?'The return was recorded, but the invitation was not sent: ':'Could not return the assessment: ')+String(e.message).replace(/[.\s]+$/,'')+'.'+(redoDone?' Open Redo requests and use Send fresh invitation now.':''),false);
+  }
+ }
+ function decorate(s){
+  if(!isHR()||!srAlive(s))return;
+  var root=document.getElementById('srRoot');if(!root||root.querySelector('#hrrBar'))return;
+  var gs=groups(s);if(!gs.length)return;
+  var bar=document.createElement('section');bar.className='hrr';bar.id='hrrBar';
+  bar.innerHTML='<h3>Return whole assessment</h3><p>Sends a fresh invitation in the new format. Their previous answers, ratings and files are filled in and the submitted assessment is kept.</p><div class="hrr-btns">'+
+   gs.map(function(g,i){return '<button type="button" data-hrr="'+i+'">Return '+esc(LABELS[g.type])+'</button>';}).join('')+'</div>'+
+   '<div class="hrr-form" style="display:none"><b class="hrr-title"></b><textarea class="hrr-reason" maxlength="1500" placeholder="Reason, for example: please complete this assessment again in the new evidence format."></textarea>'+
+   '<div class="hrr-row"><label>Deadline <input type="date" class="hrr-due"></label><button type="button" class="hrr-send">Return and send invitation</button><button type="button" class="sec hrr-cancel">Cancel</button></div></div><div class="hrr-msg"></div>';
+  var hero=root.querySelector('.sr-hero');
+  if(hero)hero.insertAdjacentElement('afterend',bar);else root.insertBefore(bar,root.firstChild);
+  var pick=null;
+  bar.addEventListener('click',function(e){
+   var b=e.target.closest('button');if(!b)return;
+   if(b.hasAttribute('data-hrr')){pick=gs[Number(b.getAttribute('data-hrr'))];var f=bar.querySelector('.hrr-form');f.style.display='block';bar.querySelector('.hrr-title').textContent='Return the '+LABELS[pick.type]+' of '+(s.name||'this person');var d=bar.querySelector('.hrr-due');if(!d.value)d.value=today(7);d.min=today(0);say(bar,'',true);}
+   else if(b.classList.contains('hrr-cancel')){bar.querySelector('.hrr-form').style.display='none';pick=null;}
+   else if(b.classList.contains('hrr-send')){if(pick)send(bar,s,pick);}
+  });
  }
  var old=srRender;
  srRender=function(s){var r=old.apply(this,arguments);try{decorate(s);}catch(e){}return r;};
