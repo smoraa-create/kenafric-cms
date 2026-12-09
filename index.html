@@ -42279,7 +42279,36 @@ body #mainContent #fwBody .cms-so-wrapped{gap:8px!important}
 #cmsAllRolesV1 .ar-btn:disabled{opacity:.55;cursor:default}
 #cmsAllRolesV1 .ar-bulk{display:flex;align-items:center;gap:10px;background:#eef2ff;border:1px solid #c7d2fe;border-radius:10px;padding:8px 12px;margin-top:8px;font-weight:700;color:#3730a3}
 #cmsAllRolesV1 .ar-empty{padding:18px;color:#64748b}
+#cmsAllRolesV1 .ar-grp{margin-top:14px}
+#cmsAllRolesV1 .ar-grp table{table-layout:fixed}
+#cmsAllRolesV1 .ar-grp th:nth-child(1){width:34px}#cmsAllRolesV1 .ar-grp th:nth-child(2){width:20%}#cmsAllRolesV1 .ar-grp th:nth-child(3){width:11%}#cmsAllRolesV1 .ar-grp th:nth-child(4){width:12%}#cmsAllRolesV1 .ar-grp th:nth-child(5){width:80px}#cmsAllRolesV1 .ar-grp th:nth-child(7){width:150px}
+#cmsAllRolesV1 .ar-gh{display:flex;align-items:center;gap:16px;flex-wrap:wrap;border:1.5px solid;border-radius:10px 10px 0 0;padding:10px 14px}
+#cmsAllRolesV1 .ar-gn{display:flex;align-items:center;gap:9px;min-width:260px}
+#cmsAllRolesV1 .ar-gn b{font-size:14px}
+#cmsAllRolesV1 .ar-dot{width:12px;height:12px;border-radius:50%}
+#cmsAllRolesV1 .ar-cnt{background:#fff;border-radius:10px;padding:2px 9px;font-size:11px;font-weight:800}
+#cmsAllRolesV1 .ar-rule{flex:1;font-size:12px}
+#cmsAllRolesV1 .ar-prog{font-weight:800;font-size:12px}
+#cmsAllRolesV1 .ar-tog{background:none;border:0;text-decoration:underline;font-weight:800;font-size:12px;cursor:pointer;color:inherit;padding:0 4px}
+#cmsAllRolesV1 .ar-g-abs .ar-gh{background:#fef2f2;border-color:#fca5a5;color:#991b1b}#cmsAllRolesV1 .ar-g-abs .ar-dot{background:#dc2626}
+#cmsAllRolesV1 .ar-g-rel .ar-gh{background:#fff7ed;border-color:#fdba74;color:#9a3412}#cmsAllRolesV1 .ar-g-rel .ar-dot{background:#f97316}
+#cmsAllRolesV1 .ar-g-non .ar-gh{background:#f1f5f9;border-color:#cbd5e1;color:#475569}#cmsAllRolesV1 .ar-g-non .ar-dot{background:#94a3b8}
+#cmsAllRolesV1 .ar-grp .ar-wrap{border:1px solid #e2e8f0;border-top:0;border-radius:0 0 10px 10px}
+#cmsAllRolesV1 .ar-lv-abs{border-color:#fca5a5;color:#b91c1c}#cmsAllRolesV1 .ar-lv-rel{border-color:#fdba74;color:#c2410c}
+#cmsAllRolesV1 .ar-chip.on{background:#4338ca;border-color:#4338ca;color:#fff}
 #cmsLibraryBrowserV1 .clo2-activity.ar-hidden{display:none!important}
+#cmsAllRolesV1 .ar-chips{display:flex;flex-wrap:wrap;gap:6px;border-bottom:3px solid #cbd5e1;margin:16px 0 14px;padding:0}
+#cmsAllRolesV1 .ar-chips .ar-chip{border-radius:12px 12px 0 0;border:1.5px solid #cbd5e1;border-bottom:0;margin:0 0 -3px;padding:12px 22px;font-size:13px;font-weight:800;background:#f1f5f9;color:#475569;cursor:pointer}
+#cmsAllRolesV1 .ar-chips .ar-chip b{margin-left:8px;background:#fff;color:#334155;border-radius:10px;padding:1px 9px;font-size:11px}
+#cmsAllRolesV1 .ar-chips .ar-lv-abs{color:#b91c1c;border-color:#fca5a5;background:#fef2f2}
+#cmsAllRolesV1 .ar-chips .ar-lv-rel{color:#c2410c;border-color:#fdba74;background:#fff7ed}
+#cmsAllRolesV1 .ar-chips .ar-lv-non{color:#475569}
+#cmsAllRolesV1 .ar-chips .ar-lv-abs.on{background:#dc2626;border-color:#dc2626;color:#fff}
+#cmsAllRolesV1 .ar-chips .ar-lv-rel.on{background:#ea580c;border-color:#ea580c;color:#fff}
+#cmsAllRolesV1 .ar-chips .ar-lv-non.on{background:#64748b;border-color:#64748b;color:#fff}
+#cmsAllRolesV1 .ar-chips .ar-lv-me.on{background:#4338ca;border-color:#4338ca;color:#fff}
+#cmsAllRolesV1 .ar-chips .ar-chip.on b{background:rgba(255,255,255,.25);color:#fff}
+#cmsAllRolesV1 .ar-grp{margin-top:0}
 </style>
 <script id="cms-allroles-status-v1">
 /* Library home: every published role with its sign-off status. Replaces the empty "Recent framework updates" box. */
@@ -42287,7 +42316,7 @@ body #mainContent #fwBody .cms-so-wrapped{gap:8px!important}
  'use strict';
  if(window.__cmsAllRolesV1)return;
  window.__cmsAllRolesV1=true;
- var S={items:null,loading:false,filter:'all',q:'',company:'',dept:'',critOnly:false,sel:{},roles:null,at:0,busy:false,failed:0};
+ var S={items:null,loading:false,filter:'all',level:'abs',lvSet:false,hidden:{},q:'',company:'',dept:'',sel:{},roles:null,at:0,busy:false,failed:0};
  function cur(){try{return (APP&&APP.currentRole)||'';}catch(e){return '';}}
  function el(t,c,v){var x=document.createElement(t);if(c)x.className=c;if(v!=null)x.textContent=v;return x;}
  function dt(v){if(!v)return '';try{return new Date(v).toLocaleDateString('en-GB',{timeZone:'Africa/Nairobi',day:'numeric',month:'short'});}catch(e){return '';}}
@@ -42297,6 +42326,12 @@ body #mainContent #fwBody .cms-so-wrapped{gap:8px!important}
  function stateOf(it){
   if(it.hohr){if(!it.critical)return 'approved';return it.csuite?'endorsed':'waitcs';}
   return it.requested?'waithohr':'notsent';
+ }
+ function lvl(it){
+  var l=String(it.criticality||'');
+  if(/absolutely/i.test(l))return 'abs';
+  if(/relatively/i.test(l))return 'rel';
+  return it.critical?'abs':'non';
  }
  function action(it){
   var c=cur();
@@ -42328,7 +42363,8 @@ body #mainContent #fwBody .cms-so-wrapped{gap:8px!important}
   var list=S.items.filter(function(x){
    var it=x.it,p=x.p;
    if(S.filter!=='all'&&stateOf(it)!==S.filter)return false;
-   if(S.critOnly&&!it.critical)return false;
+   if(S.level==='me'){var ac=action(it);if(!ac||ac.off)return false;}
+   else if(S.level!=='all'&&lvl(it)!==S.level)return false;
    if(S.company&&(it.companies||[]).indexOf(S.company)<0)return false;
    if(S.dept&&String(p.department)!==S.dept)return false;
    if(q&&(String(p.position)+' '+String(p.department)).toLowerCase().indexOf(q)<0)return false;
@@ -42336,7 +42372,6 @@ body #mainContent #fwBody .cms-so-wrapped{gap:8px!important}
   });
   list.sort(function(a,b){
    var aa=action(a.it)?0:1,bb=action(b.it)?0:1;if(aa!==bb)return aa-bb;
-   if(a.it.critical!==b.it.critical)return a.it.critical?-1:1;
    return (String(a.p.department)+String(a.p.position)).localeCompare(String(b.p.department)+String(b.p.position));
   });
   return list;
@@ -42353,14 +42388,15 @@ body #mainContent #fwBody .cms-so-wrapped{gap:8px!important}
  function render(host){
   if(!S.items){host.innerHTML='';host.append(el('p','ar-empty','Loading roles...'));return;}
   host.innerHTML='';
-  var head=el('div','ar-head'),tt=el('div');tt.append(el('h3',null,'All published roles and where each one stands'),el('div','ar-sub','Every role with its sign-off. Click a role to open its full framework.'));head.append(tt,el('span','ar-sp'));
+  var head=el('div','ar-head'),tt=el('div');tt.append(el('h3',null,'Roles by criticality and sign-off status'),el('div','ar-sub','Each tab is a level from the Critical Positions Registry. Click a role to open its full framework.'));head.append(tt,el('span','ar-sp'));
   host.append(head);
-  var counts={all:S.items.length,notsent:0,waithohr:0,approved:0,waitcs:0,endorsed:0};
-  S.items.forEach(function(x){counts[stateOf(x.it)]++;});
+  var lc={all:S.items.length,abs:0,rel:0,non:0,me:0};
+  S.items.forEach(function(x){lc[lvl(x.it)]++;var ac=action(x.it);if(ac&&!ac.off)lc.me++;});
+  if(!S.lvSet&&S.level!=='me'&&!lc[S.level]){var fl=['abs','rel','non'].filter(function(k){return lc[k];})[0];if(fl)S.level=fl;}
   var chips=el('div','ar-chips');
-  [['all','All'],['notsent','Not yet sent'],['waithohr','Waiting for Head of HR'],['approved','Approved by Head of HR'],['waitcs','Waiting for C-Suite'],['endorsed','Endorsed']].forEach(function(c){
-   var b=el('button','ar-chip'+(S.filter===c[0]?' on':''));b.type='button';b.append(document.createTextNode(c[1]));b.append(el('b',null,String(counts[c[0]])));
-   b.onclick=function(){S.filter=c[0];render(host);};chips.append(b);
+  [['abs','Absolutely critical'],['rel','Relatively critical'],['non','Not critical'],['me','Waiting for me']].forEach(function(c){
+   var b=el('button','ar-chip ar-lv-'+c[0]+(S.level===c[0]?' on':''));b.type='button';b.append(document.createTextNode(c[1]));b.append(el('b',null,String(lc[c[0]])));
+   b.onclick=function(){S.level=c[0];S.lvSet=true;render(host);};chips.append(b);
   });
   host.append(chips);
   var tools=el('div','ar-tools'),inp=el('input');inp.placeholder='Search a role or department...';inp.value=S.q;
@@ -42368,29 +42404,55 @@ body #mainContent #fwBody .cms-so-wrapped{gap:8px!important}
   var cs={},ds={};S.items.forEach(function(x){(x.it.companies||[]).forEach(function(c){cs[c]=1;});ds[x.p.department]=1;});
   var sc=el('select');sc.append(new Option('All companies',''));Object.keys(cs).sort().forEach(function(c){sc.append(new Option(c,c));});sc.value=S.company;sc.onchange=function(){S.company=sc.value;paintTable(host);};
   var sd=el('select');sd.append(new Option('All departments',''));Object.keys(ds).sort().forEach(function(c){sd.append(new Option(c,c));});sd.value=S.dept;sd.onchange=function(){S.dept=sd.value;paintTable(host);};
-  var sk=el('select');sk.append(new Option('All roles',''),new Option('Critical roles only','1'));sk.value=S.critOnly?'1':'';sk.onchange=function(){S.critOnly=sk.value==='1';paintTable(host);};
+  var sk=el('select');[['all','All sign-off statuses'],['notsent','Not yet sent'],['waithohr','Waiting for Head of HR'],['approved','Approved by Head of HR'],['waitcs','Waiting for C-Suite'],['endorsed','Endorsed']].forEach(function(o){sk.append(new Option(o[1],o[0]));});sk.value=S.filter;sk.onchange=function(){S.filter=sk.value;paintTable(host);};
   tools.append(inp,sc,sd,sk);host.append(tools);
   var holder=el('div');holder.id='cmsAllRolesTable';host.append(holder);
   paintTable(host);
  }
  function bulkLabel(){var c=cur();return c==='hohr'?'Approve':c==='csuite'?'Endorse':'Send to Head of HR';}
+ var GROUPS=[
+  {k:'abs',t:'Absolutely critical roles',r:'Needs Head of HR approval, then C-Suite endorsement'},
+  {k:'rel',t:'Relatively critical roles',r:'Needs Head of HR approval only'},
+  {k:'non',t:'Not critical roles',r:'Needs Head of HR approval only'}
+ ];
+ function done(it){return it.hohr&&(!it.critical||it.csuite);}
  function paintTable(host){
   var holder=host.querySelector('#cmsAllRolesTable');if(!holder)return;holder.innerHTML='';
-  var list=rows(),wrap=el('div','ar-wrap'),tb=el('table'),thead=el('tr');
-  ['','Role','Department','Companies','Published','Sign-off',''].forEach(function(h){thead.append(el('th',null,h));});tb.append(thead);
+  var list=rows();
   if(!list.length){holder.append(el('p','ar-empty','No roles match.'));return;}
-  list.forEach(function(x){
-   var it=x.it,p=x.p,a=action(it),tr=el('tr');
-   var c0=el('td');if(a&&!a.off){var cb=el('input');cb.type='checkbox';cb.checked=!!S.sel[p.id];cb.style.width='auto';cb.onchange=function(){if(cb.checked)S.sel[p.id]=a.a;else delete S.sel[p.id];paintBulk(host);};c0.append(cb);}
-   var c1=el('td'),nm=el('a','ar-role',String(p.position||''));nm.tabIndex=0;nm.setAttribute('role','button');nm.onclick=function(){open(p);};nm.onkeydown=function(e){if(e.key==='Enter')open(p);};c1.append(nm);if(it.critical)c1.append(el('span','ar-crit','CRITICAL'));
-   var c3=el('td');(it.companies||[]).forEach(function(c){c3.append(el('span','ar-co c-'+c.replace(/\s+/g,''),c));});if(!(it.companies||[]).length)c3.append(el('span',null,'-'));
-   var c5=el('td');c5.append(pills(it));
-   var c6=el('td');
-   if(a){var b=el('button','ar-btn'+(a.o?' o':''),a.t);b.type='button';if(a.off)b.disabled=true;b.onclick=function(){run([p.id],a.a,host);};c6.append(b);}
-   else if(it.hohr&&(!it.critical||it.csuite))c6.append(document.createTextNode('Complete'));
-   tr.append(c0,c1,el('td',null,String(p.department||'')),c3,el('td',null,dt(it.published_at)||'-'),c5,c6);tb.append(tr);
+  GROUPS.forEach(function(g){
+   var gl=list.filter(function(x){return lvl(x.it)===g.k;});
+   if(!gl.length)return;
+   var sec=el('div','ar-grp ar-g-'+g.k),hd=el('div','ar-gh');
+   var nm=el('div','ar-gn');nm.append(el('span','ar-dot'),el('b',null,g.t),el('span','ar-cnt',gl.length+(gl.length===1?' role':' roles')));
+   var fin=gl.filter(function(x){return done(x.it);}).length;
+   var tg=el('button','ar-tog',S.hidden[g.k]?'Show':'Hide');tg.type='button';tg.onclick=function(){S.hidden[g.k]=!S.hidden[g.k];paintTable(host);};
+   hd.append(nm,el('div','ar-rule',g.r),el('div','ar-prog',fin+' of '+gl.length+' fully signed off'));
+   sec.append(hd);
+   if(!S.hidden[g.k]){
+    var wrap=el('div','ar-wrap'),tb=el('table'),thead=el('tr');
+    var ids=gl.filter(function(x){var a=action(x.it);return a&&!a.off;});
+    var th0=el('th');
+    if(ids.length){var all=el('input');all.type='checkbox';all.title='Select all that need action';all.style.width='auto';
+     all.checked=ids.every(function(x){return S.sel[x.p.id];});
+     all.onchange=function(){ids.forEach(function(x){if(all.checked)S.sel[x.p.id]=action(x.it).a;else delete S.sel[x.p.id];});paintTable(host);};th0.append(all);}
+    thead.append(th0);
+    ['Role','Department','Companies','Published','Sign-off',''].forEach(function(h){thead.append(el('th',null,h));});tb.append(thead);
+    gl.forEach(function(x){
+     var it=x.it,p=x.p,a=action(it),tr=el('tr');
+     var c0=el('td');if(a&&!a.off){var cb=el('input');cb.type='checkbox';cb.checked=!!S.sel[p.id];cb.style.width='auto';cb.onchange=function(){if(cb.checked)S.sel[p.id]=a.a;else delete S.sel[p.id];paintBulk(host);};c0.append(cb);}
+     var c1=el('td'),rn=el('a','ar-role',String(p.position||''));rn.tabIndex=0;rn.setAttribute('role','button');rn.onclick=function(){open(p);};rn.onkeydown=function(e){if(e.key==='Enter')open(p);};c1.append(rn);
+     var c3=el('td');(it.companies||[]).forEach(function(c){c3.append(el('span','ar-co c-'+c.replace(/\s+/g,''),c));});if(!(it.companies||[]).length)c3.append(el('span',null,'-'));
+     var c5=el('td');c5.append(pills(it));
+     var c6=el('td');
+     if(a){var b=el('button','ar-btn'+(a.o?' o':''),a.t);b.type='button';if(a.off)b.disabled=true;b.onclick=function(){run([p.id],a.a,host);};c6.append(b);}
+     else if(done(it))c6.append(document.createTextNode('Complete'));
+     tr.append(c0,c1,el('td',null,String(p.department||'')),c3,el('td',null,dt(it.published_at)||'-'),c5,c6);tb.append(tr);
+    });
+    wrap.append(tb);sec.append(wrap);
+   }
+   holder.append(sec);
   });
-  wrap.append(tb);holder.append(wrap);
   var bk=el('div');bk.id='cmsAllRolesBulk';holder.append(bk);paintBulk(host);
  }
  function paintBulk(host){
@@ -59560,6 +59622,7 @@ function fixOne(el,fs0){
 #adRoot .eg-st.on{border:2px solid #2349b8;background:#eaf0fe}
 #adRoot .eg-st.on i{background:#2349b8;border-color:#2349b8}
 #adRoot .eg-st:disabled{opacity:.6;cursor:not-allowed}
+#adRoot .eg-st-title{display:block;padding:4px 0 8px 42px;margin:0 0 8px;font:700 17px/1.3 system-ui,Segoe UI,Arial,sans-serif;color:#14275a;background:var(--px-scales) no-repeat left center;background-size:28px}
 #adRoot .eg-panel{border:1.5px solid #d6dcf0;border-radius:14px;background:#fff;padding:14px;margin:8px 0}
 #adRoot .eg-panel h4{margin:0 0 3px;font-size:16px;color:#12204f}
 #adRoot .eg-sub{font-size:12.5px;color:#475569;margin:0 0 8px}
@@ -59708,7 +59771,7 @@ function fixOne(el,fs0){
   if(yes&&no){
    var box=boxToHide(el,yes,no,src);box.classList.add('eg-hide');
    var st=document.createElement('div');st.className='eg-stat';
-   st.innerHTML=STAT.map(function(x,i){return '<button type="button" class="eg-st" data-eg-st="'+i+'"><i></i><span><b>'+esc(x.t)+'</b><small>'+esc(mgr&&x.dm?x.dm:x.d)+'</small></span></button>';}).reverse().join('');
+    st.innerHTML='<div class="eg-st-title">'+(mgr?'Has the employee demonstrated this experience?':'Have you demonstrated this experience?')+'</div>'+STAT.map(function(x,i){return '<button type="button" class="eg-st" data-eg-st="'+i+'"><i></i><span><b>'+esc(x.t)+'</b><small>'+esc(mgr&&x.dm?x.dm:x.d)+'</small></span></button>';}).reverse().join('');
    box.parentElement.insertBefore(st,box);
   }
   var d=document.createElement('div');d.innerHTML=panelHTML(mgr);var panel=d.firstChild;host.after(panel);
