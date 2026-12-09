@@ -42263,8 +42263,11 @@ body #mainContent #fwBody .cms-so-wrapped{gap:8px!important}
 #cmsAllRolesV1 table{width:100%;border-collapse:collapse;min-width:900px}
 #cmsAllRolesV1 th{background:#f1f5f9;text-align:left;padding:7px 9px;font-size:9.5px;letter-spacing:.6px;text-transform:uppercase;color:#475569;white-space:nowrap}
 #cmsAllRolesV1 td{padding:8px 9px;border-top:1px solid #eef2f7;vertical-align:middle}
-#cmsAllRolesV1 .ar-role{font-weight:800;color:#14234a;cursor:pointer;text-decoration:none}
-#cmsAllRolesV1 .ar-role:hover{text-decoration:underline}
+#cmsAllRolesV1 .ar-role{display:inline-flex;align-items:center;gap:10px;max-width:100%;font-weight:800;font-size:12.5px;line-height:1.3;text-align:left;color:#3730a3;background:#fff;border:1.5px solid #4338ca;border-radius:10px;padding:7px 10px 7px 14px;box-shadow:0 2px 6px rgba(67,56,202,.22);cursor:pointer;text-decoration:none;transition:background .15s,color .15s,box-shadow .15s}
+#cmsAllRolesV1 .ar-role::after{content:">";flex:none;width:22px;height:22px;border-radius:50%;background:#eef2ff;color:#4338ca;font-weight:900;font-size:12px;display:inline-flex;align-items:center;justify-content:center}
+#cmsAllRolesV1 .ar-role:hover,#cmsAllRolesV1 .ar-role:focus-visible{background:#4338ca;color:#fff;box-shadow:0 4px 10px rgba(67,56,202,.4);text-decoration:none;outline:none}
+#cmsAllRolesV1 .ar-role:hover::after,#cmsAllRolesV1 .ar-role:focus-visible::after{background:#fff;color:#4338ca}
+
 #cmsAllRolesV1 .ar-crit{background:#fee2e2;color:#b91c1c;font-size:9.5px;font-weight:800;border-radius:6px;padding:1px 6px;margin-left:6px}
 #cmsAllRolesV1 .ar-co{display:inline-block;font-size:10px;font-weight:800;border-radius:6px;padding:2px 6px;margin:0 3px 3px 0;color:#fff;background:#64748b}
 #cmsAllRolesV1 .ar-co.c-KIL{background:#4f46e5}#cmsAllRolesV1 .ar-co.c-KBBL{background:#0e7490}#cmsAllRolesV1 .ar-co.c-KMLSD{background:#7c3aed}#cmsAllRolesV1 .ar-co.c-KMLFD{background:#d97706}
@@ -42641,6 +42644,631 @@ body #mainContent #fwBody .cms-so-wrapped{gap:8px!important}
 })();
 </script>
 <!-- END: CMS ALL ROLES STATUS V1 -->
+<!-- START: CMS FRAMEWORK COMMENTS V1 -->
+<style id="cms-framework-comments-style-v1">
+#fcBar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:10px 0 14px;padding:10px 14px;border:1px solid #c7d2fe;border-radius:12px;background:#eef2ff;color:#3730a3;font-weight:700;font-size:13px}
+#fcBar .fc-sp{flex:1}
+#fcBar button,.fc-btn{border:0;border-radius:9px;padding:8px 14px;font-weight:800;font-size:12px;cursor:pointer;background:#4338ca;color:#fff;box-shadow:0 2px 6px rgba(67,56,202,.3)}
+.fc-btn.ghost{background:#fff;color:#4338ca;border:1.5px solid #4338ca;box-shadow:none}
+.fc-btn:disabled{opacity:.5;cursor:not-allowed}
+.fc-cbtn,#fwBody .fc-cbtn,#fwBody .exp-item .fc-cbtn{display:inline-flex!important;align-items:center!important;gap:6px!important;width:auto!important;min-width:0!important;height:auto!important;min-height:0!important;margin:8px 0 0!important;padding:3px 11px!important;border:1.5px solid #c7d2fe!important;background:#fff!important;color:#4338ca!important;border-radius:12px!important;font-size:11px!important;line-height:1.4!important;font-weight:800!important;box-shadow:none!important;text-transform:none!important;white-space:nowrap!important;cursor:pointer}
+#fwBody .exp-item .fc-cbtn:hover{background:#4338ca!important;color:#fff!important;border-color:#4338ca!important}
+#fwBody .exp-item .fc-cbtn b{background:#4338ca;color:#fff;border-radius:9px;padding:0 6px;font-size:10.5px;font-weight:800}
+#fwBody .exp-item .fc-cbtn:hover b{background:#fff;color:#4338ca}
+#fwBody .exp-item .fc-cbtn.has{border-color:#4338ca!important}
+#fwBody .exp-item .fc-cbtn.done b{background:#059669}
+#fwBody #fcBar button{width:auto!important;min-height:0!important;padding:8px 14px!important;border-radius:9px!important;font-size:12px!important;font-weight:800!important;background:#4338ca!important;color:#fff!important;border:0!important}
+#fcPanel{position:fixed;top:0;right:0;bottom:0;width:430px;max-width:100vw;background:#fff;z-index:400;box-shadow:-10px 0 30px rgba(15,23,42,.22);display:none;flex-direction:column;font-family:inherit}
+#fcPanel.open{display:flex}
+#fcPanel .fc-head{background:linear-gradient(120deg,#312e81,#4338ca);color:#fff;padding:14px 16px;display:flex;align-items:flex-start;gap:10px}
+#fcPanel .fc-head h3{margin:0;font-size:15px}#fcPanel .fc-head p{margin:2px 0 0;font-size:11.5px;opacity:.85}
+#fcPanel .fc-x{margin-left:auto;background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:8px;padding:6px 12px;font-weight:800;cursor:pointer}
+#fcPanel .fc-tabs{display:flex;gap:6px;padding:10px 14px;border-bottom:1px solid #e2e8f0;flex-wrap:wrap}
+#fcPanel .fc-tab{border:1.5px solid #cbd5e1;background:#fff;color:#475569;border-radius:14px;padding:4px 12px;font-weight:800;font-size:11.5px;cursor:pointer}
+#fcPanel .fc-tab.on{background:#4338ca;border-color:#4338ca;color:#fff}
+#fcPanel .fc-focus{margin:10px 14px 0;padding:8px 10px;border:1px solid #fde68a;background:#fffbeb;border-radius:9px;font-size:12px;color:#92400e;display:flex;gap:8px;align-items:center}
+#fcPanel .fc-focus button{margin-left:auto;border:0;background:transparent;color:#92400e;font-weight:800;cursor:pointer;text-decoration:underline}
+#fcPanel .fc-list{flex:1;overflow-y:auto;padding:4px 0 10px}
+#fcPanel .fc-thread{padding:12px 14px;border-bottom:1px solid #eef2f7}
+#fcPanel .fc-thread.res{background:#f8fafc}
+#fcPanel .fc-comp{font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.4px;color:#64748b;margin-bottom:4px}
+#fcPanel .fc-quote{margin:0 0 8px 34px;font-size:11.5px;color:#64748b;border-left:3px solid #fde68a;padding-left:8px;line-height:1.4}
+#fcPanel .fc-msg{margin-bottom:8px}
+#fcPanel .fc-who{display:flex;align-items:center;gap:8px;margin-bottom:3px}
+#fcPanel .fc-av{width:26px;height:26px;border-radius:50%;background:#6366f1;color:#fff;font-size:10.5px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none}
+#fcPanel .fc-who b{font-size:12.5px;color:#1e293b}#fcPanel .fc-who span{margin-left:auto;font-size:10.5px;color:#94a3b8}
+#fcPanel .fc-txt{margin-left:34px;font-size:12.5px;line-height:1.5;color:#334155;white-space:pre-wrap;word-break:break-word}
+#fcPanel .fc-at{color:#4338ca;font-weight:800;background:#eef2ff;border-radius:4px;padding:0 3px}
+#fcPanel .fc-acts{display:flex;gap:8px;margin:6px 0 0 34px;flex-wrap:wrap}
+#fcPanel .fc-link{border:1.5px solid #4338ca;background:#fff;color:#4338ca;border-radius:8px;padding:3px 10px;font-weight:800;font-size:11px;cursor:pointer}
+#fcPanel .fc-link.g{border-color:#059669;color:#059669}#fcPanel .fc-link.r{border-color:#cbd5e1;color:#64748b}
+#fcPanel .fc-resnote{margin:6px 0 0 34px;font-size:11px;color:#059669;font-weight:700}
+#fcPanel .fc-empty{padding:30px 18px;text-align:center;color:#64748b;font-size:13px}
+#fcPanel .fc-comp-box{position:relative;border-top:1px solid #e2e8f0;background:#f8fafc;padding:10px 14px}
+#fcPanel .fc-comp-box textarea{box-sizing:border-box;width:100%;min-height:64px;resize:vertical;border:1.5px solid #cbd5e1;border-radius:9px;padding:8px 10px;font:inherit;font-size:12.5px}
+#fcPanel .fc-comp-box .fc-row{display:flex;align-items:center;gap:8px;margin-top:6px}
+#fcPanel .fc-comp-box .fc-hint{font-size:11px;color:#64748b;flex:1}
+#fcPanel .fc-menu{position:absolute;left:14px;right:14px;bottom:calc(100% - 4px);background:#fff;border:1px solid #c7d2fe;border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.15);max-height:190px;overflow-y:auto;display:none;z-index:2}
+#fcPanel .fc-menu.on{display:block}
+#fcPanel .fc-opt{padding:8px 12px;font-size:12.5px;border-bottom:1px solid #f1f5f9;cursor:pointer;display:flex;gap:8px;align-items:center}
+#fcPanel .fc-opt:hover,#fcPanel .fc-opt.sel{background:#eef2ff}
+#fcPanel .fc-opt small{color:#64748b;margin-left:auto}
+#fcPanel .fc-replybox{margin:8px 0 0 34px}
+#fcPanel .fc-replybox textarea{box-sizing:border-box;width:100%;min-height:52px;border:1.5px solid #cbd5e1;border-radius:9px;padding:6px 9px;font:inherit;font-size:12.5px}
+#fcPanel .fc-dots{margin-left:8px;width:26px;height:26px;flex:none;border-radius:50%;background:#fff!important;border:1.5px solid #c7d2fe!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0!important;cursor:pointer;min-height:0!important;box-shadow:none!important}
+#fcPanel .fc-dots:hover{background:#eef2ff!important;border-color:#4338ca!important}
+#fcPanel .fc-dots i{width:3.5px;height:3.5px;border-radius:50%;background:#4338ca;display:block}
+#fcPanel .fc-who span.fc-time{margin-left:auto}
+#fcPanel .fc-menu2{position:absolute;right:14px;width:230px;background:#fff;border:1px solid #c7d2fe;border-radius:10px;box-shadow:0 8px 22px rgba(0,0,0,.22);z-index:6;max-height:300px;overflow-y:auto}
+#fcPanel .fc-mi{padding:9px 14px;font-size:12.5px;font-weight:700;color:#334155;border-bottom:1px solid #f1f5f9;cursor:pointer}
+#fcPanel .fc-mi:last-child{border-bottom:0}
+#fcPanel .fc-mi:hover{background:#eef2ff;color:#4338ca}
+#fcPanel .fc-mi.red{color:#b91c1c}
+#fcPanel .fc-mi small{display:block;font-weight:500;color:#64748b;font-size:10.5px}
+#fcPanel .fc-mh{padding:8px 14px;font-size:10.5px;font-weight:800;color:#64748b;text-transform:uppercase;background:#f8fafc}
+#fcPanel .fc-edited{color:#94a3b8;font-size:10.5px;margin-left:6px}
+#fcPanel .fc-assign{margin:8px 0 0 34px;display:inline-flex;align-items:center;gap:8px;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:5px 10px;font-size:11.5px;color:#92400e;font-weight:700}
+#fcPanel .fc-assign.done{background:#ecfdf5;border-color:#a7f3d0;color:#047857}
+#fcPanel .fc-assign button{border:1.5px solid currentColor!important;background:#fff!important;color:inherit!important;border-radius:6px;padding:1px 8px!important;font-size:11px!important;font-weight:800!important;cursor:pointer;min-height:0!important;width:auto!important}
+#fcPanel .fc-agree{border:1.5px solid #cbd5e1!important;background:#fff!important;color:#64748b!important;border-radius:8px;padding:2px 10px!important;font-weight:800!important;font-size:11px!important;cursor:pointer;min-height:0!important;width:auto!important}
+#fcPanel .fc-agree.on{border-color:#059669!important;color:#059669!important;background:#ecfdf5!important}
+#fcPanel .fc-hl{animation:fcflash 2.4s ease-out}
+@keyframes fcflash{0%{background:#fef9c3}100%{background:transparent}}
+#fcPanel .fc-editbox{margin:6px 0 0 34px}
+#fcPanel .fc-editbox .fc-comp-box,#fcPanel .fc-editbox .fc-rc{border:0;padding:0;background:transparent}
+@media(max-width:560px){#fcPanel{width:100vw}}
+#fcPanel .fc-sug{border:1.5px solid #fbbf24;background:#fffbeb;border-radius:10px;padding:10px;margin:6px 0 8px}
+#fcPanel .fc-sug-accepted{border-color:#6ee7b7;background:#ecfdf5}#fcPanel .fc-sug-rejected{border-color:#fca5a5;background:#fef2f2}
+#fcPanel .fc-sug-h{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:11px;letter-spacing:.5px;text-transform:uppercase;color:#92400e}
+#fcPanel .fc-sug-pill{margin-left:auto;font-size:10px;font-weight:800;border-radius:10px;padding:2px 8px;background:#fff;border:1px solid #fbbf24;color:#92400e;text-transform:none;letter-spacing:0}
+#fcPanel .fc-diff{font-size:12.5px;line-height:1.7;color:#334155}
+#fcPanel .fc-del{background:#fee2e2;color:#991b1b;text-decoration:line-through;border-radius:3px;padding:0 2px}
+#fcPanel .fc-ins{background:#dcfce7;color:#14532d;font-weight:700;border-radius:3px;padding:0 2px}
+#fcPanel .fc-sug-acts{display:flex;gap:8px;align-items:center;margin-top:8px}
+#fcPanel .fc-sugform{border-top:1px solid #e2e8f0;padding:12px 14px;background:#fffbeb}
+#fcPanel .fc-sugform-h{font-weight:800;color:#92400e;font-size:13px;margin-bottom:2px}
+#fcPanel .fc-sugtext{box-sizing:border-box;width:100%;margin:6px 0 8px;padding:8px;border:1.5px solid #fbbf24;border-radius:8px;font:inherit;font-size:12.5px;line-height:1.5;resize:vertical}
+#fwBody.fc-col .cla-card .cla-columns,#fwBody.fc-col .cla-card .exp-item{grid-template-columns:52px minmax(0,1fr) 160px 84px!important}
+#fwBody.fc-col .cla-card.wt-on .cla-columns,#fwBody.fc-col .cla-card.wt-on .exp-item{grid-template-columns:52px minmax(0,1fr) 130px 92px 84px!important}
+#fwBody.fc-col .cla-columns .fc-colhead{grid-column:-2/-1;grid-row:1;text-align:center}
+#fwBody.fc-col .cla-card .exp-item>.fc-cell{grid-column:-2/-1;grid-row:1;display:flex;align-items:center;justify-content:center;min-width:0}
+@media(max-width:900px){#fwBody.fc-col .cla-card .cla-columns,#fwBody.fc-col .cla-card .exp-item{grid-template-columns:30px minmax(0,1fr) 115px 56px!important}
+#fwBody.fc-col .cla-card.wt-on .cla-columns,#fwBody.fc-col .cla-card.wt-on .exp-item{grid-template-columns:30px minmax(0,1fr) 110px 72px 56px!important}}
+@media(max-width:600px){#fwBody.fc-col .cla-card .exp-item,#fwBody.fc-col .cla-card.wt-on .exp-item{grid-template-columns:24px minmax(0,1fr)!important}
+#fwBody.fc-col .cla-card .exp-item>.fc-cell{grid-column:2;grid-row:auto;justify-content:flex-start}#fwBody.fc-col .cla-columns .fc-colhead{display:none}}
+</style>
+<script id="cms-framework-comments-v1">
+(function(){
+ 'use strict';
+ if(window.__cmsFrameworkCommentsV1)return;window.__cmsFrameworkCommentsV1=true;
+ var S={pid:null,threads:[],people:[],me:null,allowed:null,loading:false,tab:'open',focus:null,open:false,loadedAt:0,err:null,deep:null,deepTries:0,menu:null};
+ var PAGES={HEAD_HR:'hohr-comp',C_SUITE:'cs-comp',HR_ADMIN:'hr-comp'};
+ function el(t,c,x){var n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n;}
+ function imp(n,css){css.split(';').forEach(function(d){var i=d.indexOf(':');if(i>0)n.style.setProperty(d.slice(0,i).trim(),d.slice(i+1).trim(),'important');});}
+ var ROW='display:inline-flex;align-items:center;gap:6px;width:auto;min-width:0;height:auto;min-height:0;margin:8px 0 0;padding:3px 11px;border:1.5px solid #c7d2fe;background:#fff;color:#4338ca;border-radius:12px;font-size:11px;line-height:1.4;font-weight:800;box-shadow:none;text-transform:none;white-space:nowrap;cursor:pointer;letter-spacing:0';
+ var DOTS='display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:26px;min-width:26px;height:26px;min-height:0;padding:0;margin:0 0 0 8px;border:1.5px solid #c7d2fe;background:#fff;border-radius:50%;box-shadow:none;cursor:pointer';
+ var SMALL='width:auto;min-width:0;min-height:0;box-shadow:none;text-transform:none;letter-spacing:0;line-height:1.4;font-size:11px;font-weight:800;cursor:pointer';
+ function toast(m){try{if(typeof showToast==='function')showToast(m);}catch(e){}}
+ function rpc(a,d){return _supabase.rpc('cms_framework_comments',{p_action:a,p_data:d||{}}).then(function(q){if(q.error)throw Error(q.error.message);return q.data;});}
+ function page(){return window.APP&&APP.currentRole;}
+ function reviewerPage(){var p=page();return p==='hr'||p==='hohr'||p==='csuite';}
+ function pos(){return window.FW&&FW.position?FW.position:null;}
+ function label(p){try{return typeof fwLabel==='function'?fwLabel(p):String(p.position||'');}catch(e){return String(p.position||'');}}
+ function norm(s){return String(s||'').toLowerCase().replace(/\s+/g,' ').trim();}
+ function keyOf(s){var t=norm(s).slice(0,300),h=5381;for(var i=0;i<t.length;i++){h=((h<<5)+h+t.charCodeAt(i))|0;}return 'k'+(h>>>0).toString(16);}
+ function ago(s){var d=new Date(s);if(isNaN(d))return '';var m=Math.round((Date.now()-d.getTime())/60000);if(m<1)return 'Just now';if(m<60)return m+' min ago';var h=Math.round(m/60);if(h<24)return h+' h ago';return d.toLocaleDateString(undefined,{day:'numeric',month:'short'})+' '+d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'});}
+ function initials(n){var p=String(n||'?').trim().split(/\s+/);return ((p[0]||'?')[0]+((p[1]||'')[0]||'')).toUpperCase();}
+ function personByEmail(e){e=norm(e);for(var i=0;i<S.people.length;i++)if(S.people[i].email===e)return S.people[i];return null;}
+ function nameOf(e){var p=personByEmail(e);return p?p.name:e;}
+ function openCount(){return S.threads.filter(function(t){return !t.resolved;}).length;}
+ function mineCount(){var m=S.me&&S.me.email;return S.threads.filter(function(t){return t.assigned_to===m&&!t.assigned_done;}).length;}
+ function threadsFor(key){return S.threads.filter(function(t){return t.exp_key===key;});}
+ function myPage(){var p=page();return p==='hohr'?PAGES.HEAD_HR:p==='csuite'?PAGES.C_SUITE:PAGES.HR_ADMIN;}
+ function pageFor(email){var pr=personByEmail(email),roles=(pr&&pr.roles)||[];return roles.indexOf('HEAD_HR')>=0?PAGES.HEAD_HR:roles.indexOf('C_SUITE')>=0?PAGES.C_SUITE:PAGES.HR_ADMIN;}
+ function linkFor(commentId,pg){var q={fc_role:S.pid,fc_comment:commentId};try{if(typeof cmsActionUrl==='function')return cmsActionUrl(pg||myPage(),q);}catch(e){}return (typeof APP_LINK!=='undefined'?APP_LINK:location.href.split('?')[0])+'?fc_role='+encodeURIComponent(S.pid)+'&fc_comment='+encodeURIComponent(commentId);}
+
+ function load(force){
+  var p=pos();if(!p||!p.id||!reviewerPage())return Promise.resolve();
+  if(S.loading)return Promise.resolve();
+  if(!force&&S.pid===p.id&&S.allowed!==null&&Date.now()-S.loadedAt<60000)return Promise.resolve();
+  S.loading=true;
+  return rpc('list',{position_id:p.id}).then(function(d){
+   S.loading=false;S.pid=p.id;S.loadedAt=Date.now();S.allowed=!!(d&&d.allowed);
+   if(!S.allowed){S.threads=[];return;}
+   S.err=null;S.threads=d.threads||[];S.people=d.people||[];S.me=d.me||null;
+   decorate();renderPanel();handleDeep();
+  }).catch(function(e){S.loading=false;S.allowed=false;S.err=String(e&&e.message||e);S.pid=p.id;S.loadedAt=Date.now();decorate();});
+ }
+
+ function rowInfo(row){
+  var block=row.closest('.competency-block'),nameEl=block&&(block.querySelector('.cla-toggle strong')||block.querySelector('.competency-header strong'));
+  var copy=row.querySelector('.cla-row-copy p')||row.querySelector('p');
+  var text=copy?copy.textContent.trim():row.textContent.trim();
+  return {comp:nameEl?nameEl.textContent.trim():'',text:text,key:keyOf((nameEl?nameEl.textContent:'')+'|'+text)};
+ }
+ function decorate(){
+  var body=document.getElementById('fwBody'),p=pos();
+  if(body&&p&&reviewerPage()&&S.allowed===false&&S.err&&!body.querySelector('textarea[id^="fwt-"]')&&body.querySelector('.competency-block')){
+   var eb=document.getElementById('fcBar');if(!eb){eb=el('div');eb.id='fcBar';var h0=body.querySelector('h3');if(h0&&h0.parentNode===body)h0.after(eb);else body.prepend(eb);}
+   if(eb.dataset.err!==S.err){eb.dataset.err=S.err;eb.dataset.sig='';eb.innerHTML='';eb.style.background='#fef2f2';eb.style.borderColor='#fca5a5';eb.style.color='#991b1b';
+    eb.append(el('span',null,'Comments could not load: '+S.err),el('span','fc-sp'));var rb=el('button',null,'Try again');rb.type='button';imp(rb,'width:auto;min-width:0;min-height:0;height:auto;margin:0;padding:8px 14px;border:0;border-radius:9px;background:#4338ca;color:#fff;font-size:12px;line-height:1.4;font-weight:800;box-shadow:0 2px 6px rgba(67,56,202,.3);text-transform:none;letter-spacing:0;cursor:pointer');rb.onclick=function(){S.allowed=null;S.err=null;eb.remove();load(true);};eb.append(rb);}
+   return;
+  }
+  if(!body||!p||!reviewerPage()||S.allowed===false)return removeUi();
+  if(body.querySelector('textarea[id^="fwt-"]'))return removeUi();
+  var blocks=body.querySelectorAll('.competency-block');if(!blocks.length)return removeUi();
+  if(S.allowed!==true){load(false);return;}
+  var rowsAll=body.querySelectorAll('.competency-block .exp-item'),sig=S.pid+'|'+rowsAll.length+'|'+S.threads.map(function(t){return t.id+(t.resolved?'r':'o')+(t.replies||[]).length;}).join(',');
+  var bar=document.getElementById('fcBar');
+  if(bar&&bar.dataset.sig===sig&&body.querySelectorAll('.fc-cbtn').length===rowsAll.length)return;
+  if(!bar){bar=el('div');bar.id='fcBar';var h=body.querySelector('h3');if(h&&h.parentNode===body)h.after(bar);else body.prepend(bar);}
+  bar.removeAttribute('style');delete bar.dataset.err;bar.dataset.sig=sig;var n=openCount(),mine=mineCount();
+  bar.innerHTML='';
+  bar.append(el('span',null,'Review comments: '+n+' open, '+(S.threads.length-n)+' resolved'+(mine?', '+mine+' assigned to you':'')+'. Click the three dots next to any experience to add a comment or ask someone a question.'),el('span','fc-sp'));
+  var b=el('button',null,'Open comments');b.type='button';imp(b,'width:auto;min-width:0;min-height:0;height:auto;margin:0;padding:8px 14px;border:0;border-radius:9px;background:#4338ca;color:#fff;font-size:12px;line-height:1.4;font-weight:800;box-shadow:0 2px 6px rgba(67,56,202,.3);text-transform:none;letter-spacing:0;cursor:pointer');b.onclick=function(){S.focus=null;openPanel();};bar.append(b);
+  body.classList.add('fc-col');
+  body.querySelectorAll('.cla-columns').forEach(function(h){if(!h.querySelector('.fc-colhead')){var s=el('span','fc-colhead','COMMENTS');h.append(s);}});
+  rowsAll.forEach(function(row){
+   var info=rowInfo(row);if(!info.text)return;
+   var ts=threadsFor(info.key),open=ts.filter(function(t){return !t.resolved;}).length;
+   var btn=row.querySelector('.fc-cbtn');
+   if(!btn){btn=el('button','fc-cbtn fc-rowdots');btn.type='button';btn.append(el('i'),el('i'),el('i'));imp(btn,DOTS+';margin:0');
+    Array.prototype.forEach.call(btn.querySelectorAll('i'),function(d){imp(d,'display:block;width:4px;height:4px;min-width:0;border-radius:50%;background:#4338ca;margin:0;padding:0;border:0');});
+    var wrap=el('div','fc-cell');wrap.append(btn);row.append(wrap);
+    btn.onclick=function(ev){ev.stopPropagation();rowMenu(btn,row);};
+    btn.onmouseenter=function(){btn.style.setProperty('background','#eef2ff','important');};
+    btn.onmouseleave=function(){btn.style.setProperty('background',btn.querySelector('.fc-bubble')?'#eef2ff':'#fff','important');};}
+   btn.style.setProperty('position','relative','important');
+   btn.setAttribute('aria-label',ts.length?'Comments and options for this experience, '+open+' open':'Add a comment or open options for this experience');
+   btn.title=ts.length?(open+' open, '+(ts.length-open)+' resolved comments. Click for options.'):'Click to add a comment';
+   btn.style.setProperty('border-color',ts.length?'#4338ca':'#c7d2fe','important');
+   btn.style.setProperty('background',ts.length?'#eef2ff':'#fff','important');
+   var bub=btn.querySelector('.fc-bubble');
+   if(ts.length){if(!bub){bub=el('span','fc-bubble');btn.append(bub);}
+    bub.textContent=String(open||ts.length);
+    imp(bub,'position:absolute;top:-7px;right:-9px;min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;border-radius:9px;border:2px solid #fff;background:'+(open?'#4338ca':'#059669')+';color:#fff;font-size:10.5px;font-weight:800;line-height:14px;text-align:center;display:block');}
+   else if(bub)bub.remove();
+  });
+ }
+ function removeUi(){var b=document.getElementById('fcBar');if(b)b.remove();document.querySelectorAll('.fc-cell,.fc-colhead').forEach(function(x){x.remove();});var fb=document.getElementById('fwBody');if(fb)fb.classList.remove('fc-col');closeRowMenu();if(!pos()||!reviewerPage()){var pn=document.getElementById('fcPanel');if(pn)pn.classList.remove('open');}}
+
+
+ var RM=null;
+ function closeRowMenu(){if(RM){RM.remove();RM=null;}}
+ function expLink(key){var q={fc_role:S.pid,fc_exp:key};try{if(typeof cmsActionUrl==='function')return cmsActionUrl(myPage(),q);}catch(e){}return (typeof APP_LINK!=='undefined'?APP_LINK:location.href.split('?')[0])+'?fc_role='+encodeURIComponent(S.pid)+'&fc_exp='+encodeURIComponent(key);}
+ function rowMenu(btn,row){
+  closeRowMenu();
+  var info=rowInfo(row),ts=threadsFor(info.key),open=ts.filter(function(t){return !t.resolved;}).length;
+  var m=el('div','fc-rowmenu');RM=m;
+  m.style.cssText='position:fixed;z-index:450;width:250px;background:#fff;border:1px solid #c7d2fe;border-radius:10px;box-shadow:0 8px 22px rgba(0,0,0,.22);font-family:inherit;overflow:hidden';
+  function item(text,sub,fn,off){var d=el('div',null);d.style.cssText='padding:10px 14px;font-size:12.5px;font-weight:700;color:'+(off?'#94a3b8':'#334155')+';border-bottom:1px solid #f1f5f9;cursor:'+(off?'default':'pointer');d.append(document.createTextNode(text));if(sub){var s=el('div',null,sub);s.style.cssText='font-weight:500;font-size:10.5px;color:#64748b;margin-top:1px';d.append(s);}
+   if(!off){d.onmouseenter=function(){d.style.background='#eef2ff';};d.onmouseleave=function(){d.style.background='';};d.onclick=function(ev){ev.stopPropagation();closeRowMenu();fn();};}m.append(d);}
+  item('Add a comment','Start a new thread on this experience',function(){S.suggest=false;S.focus={key:info.key,comp:info.comp,text:info.text};openPanel();var ta=document.querySelector('#fcPanel .fc-comp-box textarea');if(ta)ta.focus();});
+  item('Suggest an edit','Propose new wording, HR Admin accepts or rejects',function(){S.focus={key:info.key,comp:info.comp,text:info.text};S.suggest=true;openPanel();});
+  item(ts.length?'View comments ('+ts.length+')':'View comments',ts.length?(open+' open'):'No comments yet',function(){S.suggest=false;S.focus={key:info.key,comp:info.comp,text:info.text};S.tab=open?'open':'all';openPanel();},!ts.length);
+  item('Copy link to this experience','Opens the role at this experience',function(){copyText(expLink(info.key));});
+  m.lastChild.style.borderBottom='0';
+  document.body.appendChild(m);
+  var r=btn.getBoundingClientRect(),w=250,left=Math.min(Math.max(8,r.left),window.innerWidth-w-8),top=r.bottom+6;
+  if(top+220>window.innerHeight)top=Math.max(8,r.top-220);
+  m.style.left=left+'px';m.style.top=top+'px';
+ }
+ document.addEventListener('mousedown',function(e){if(RM&&!e.target.closest('.fc-rowmenu')&&!e.target.closest('.fc-rowdots'))closeRowMenu();});
+ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&RM)closeRowMenu();});
+ function panel(){
+  var pn=document.getElementById('fcPanel');if(pn)return pn;
+  pn=el('div');pn.id='fcPanel';document.body.appendChild(pn);
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&pn.classList.contains('open')){if(S.menu){closeMenu();return;}closePanel();}});
+  document.addEventListener('mousedown',function(e){if(S.menu&&!e.target.closest('.fc-menu2')&&!e.target.closest('.fc-dots'))closeMenu();});
+  return pn;
+ }
+ function openPanel(){S.open=true;panel().classList.add('open');renderPanel();}
+ function closePanel(){S.open=false;closeMenu();var pn=document.getElementById('fcPanel');if(pn)pn.classList.remove('open');}
+ function closeMenu(){if(S.menu){S.menu.remove();S.menu=null;}}
+
+ function bodyNode(text,mentions){
+  var frag=document.createDocumentFragment(),names=[];
+  (mentions||[]).forEach(function(e){var pr=personByEmail(e);if(pr)names.push(pr.name);});
+  if(!names.length){frag.append(document.createTextNode(text));return frag;}
+  var re=new RegExp('@('+names.map(function(n){return n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');}).join('|')+')','g'),last=0,m;
+  while((m=re.exec(text))){if(m.index>last)frag.append(document.createTextNode(text.slice(last,m.index)));frag.append(el('span','fc-at',m[0]));last=m.index+m[0].length;}
+  if(last<text.length)frag.append(document.createTextNode(text.slice(last)));return frag;
+ }
+ function copyText(s){
+  function fallback(){try{window.prompt('Copy this link (Ctrl+C):',s);}catch(e){}}
+  try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(s).then(function(){toast('Link copied.');},fallback);return;}}catch(e){}
+  fallback();
+ }
+ function agreeNode(m){
+  var me=S.me&&S.me.email,on=(m.agrees||[]).indexOf(me)>=0,n=(m.agrees||[]).length;
+  var b=el('button','fc-agree'+(on?' on':''),n?'Agree '+n:'Agree');b.type='button';
+  if(n)b.title=(m.agrees||[]).map(nameOf).join(', ');
+  imp(b,SMALL+';padding:2px 10px;border-radius:8px;border:1.5px solid '+(on?'#059669':'#cbd5e1')+';background:'+(on?'#ecfdf5':'#fff')+';color:'+(on?'#059669':'#64748b'));
+  b.onclick=function(){rpc('agree',{id:m.id}).then(function(){return load(true);}).catch(function(e){toast(e.message);});};
+  return b;
+ }
+ function showMenu(btn,items){
+  closeMenu();
+  var pn=panel(),menu=el('div','fc-menu2');S.menu=menu;
+  items.forEach(function(it){
+   if(it.head){menu.append(el('div','fc-mh',it.head));return;}
+   var d=el('div','fc-mi'+(it.red?' red':''));d.append(document.createTextNode(it.text));if(it.sub)d.append(el('small',null,it.sub));
+   d.onclick=function(ev){ev.stopPropagation();if(it.keep){it.run();}else{closeMenu();it.run();}};menu.append(d);
+  });
+  pn.append(menu);
+  var r=btn.getBoundingClientRect(),pr=pn.getBoundingClientRect();
+  var top=r.bottom-pr.top+4;menu.style.top=Math.min(top,pr.height-260)+'px';
+ }
+ function assignMenu(btn,t){
+  var items=[{head:'Assign this thread to'}];
+  S.people.forEach(function(p){items.push({text:p.name+(S.me&&p.email===S.me.email?' (me)':''),sub:(p.roles||[]).map(function(r){return r==='HEAD_HR'?'Head of HR':r==='C_SUITE'?'C-Suite':'HR Admin';}).join(', '),run:function(){
+   rpc('assign',{id:t.id,email:p.email}).then(function(){
+    if(S.me&&p.email!==S.me.email){var pg=pageFor(p.email),pp=pos();
+     var msg='Hi '+p.name+','+String.fromCharCode(10)+(S.me?S.me.name:'A colleague')+' assigned a comment to you on the '+(pp?label(pp):'')+' competency framework'+(t.comp_name?' ('+t.comp_name+')':'')+':'+String.fromCharCode(10)+String.fromCharCode(10)+t.body+String.fromCharCode(10)+String.fromCharCode(10)+'Open it here and reply or mark it done: '+(typeof APP_LINK!=='undefined'?APP_LINK:'');
+     try{if(typeof sendCMSemail==='function')sendCMSemail(p.email,'Comment assigned to you: '+(pp?label(pp):'')+' Competency Library',msg,{page:pg,params:{fc_role:S.pid,fc_comment:t.id}});}catch(x){}}
+    toast('Assigned to '+p.name+'.');return load(true);}).catch(function(e){toast(e.message);});}});});
+  if(t.assigned_to)items.push({text:'Remove assignment',red:true,run:function(){rpc('assign',{id:t.id,email:''}).then(function(){return load(true);}).catch(function(e){toast(e.message);});}});
+  showMenu(btn,items);
+ }
+ function msgNode(m,isRoot,thread){
+  var box=el('div','fc-msg'),who=el('div','fc-who');
+  var dots=el('button','fc-dots');dots.type='button';dots.setAttribute('aria-label','More options');dots.append(el('i'),el('i'),el('i'));imp(dots,DOTS);
+  who.append(el('div','fc-av',initials(m.author_name||m.author_email)),el('b',null,m.author_name||m.author_email),el('span','fc-time',ago(m.created_at)),dots);
+  var txt=el('div','fc-txt');txt.append(bodyNode(m.body,m.mentions));if(m.edited_at)txt.append(el('span','fc-edited','(edited)'));
+  box.append(who,txt);
+  var own=S.me&&m.author_email===S.me.email;
+  dots.onclick=function(ev){ev.stopPropagation();
+   var items=[];
+   if(own)items.push({text:'Edit comment',sub:'Only your own comments',run:function(){startEdit(box,m,txt);}});
+   if(isRoot)items.push({text:thread.assigned_to?'Change assignment':'Assign to someone',sub:'Turns it into a task for them',keep:true,run:function(){assignMenu(dots,thread);}});
+   items.push({text:'Copy link to comment',run:function(){copyText(linkFor(isRoot?m.id:thread.id));}});
+   if(isRoot)items.push({text:thread.resolved?'Reopen thread':'Resolve thread',run:function(){rpc(thread.resolved?'reopen':'resolve',{id:thread.id}).then(function(){return load(true);}).catch(function(e){toast(e.message);});}});
+   if(own)items.push({text:isRoot?'Delete thread':'Delete reply',red:true,run:function(){if(!confirm(isRoot?'Delete this whole thread?':'Delete this reply?'))return;rpc('delete',{id:m.id}).then(function(){return load(true);}).catch(function(e){toast(e.message);});}});
+   showMenu(dots,items);};
+  var foot=el('div','fc-acts');foot.append(agreeNode(m));box.append(foot);
+  return box;
+ }
+ function startEdit(box,m,txt){
+  var holder=el('div','fc-editbox');txt.hidden=true;box.querySelector('.fc-acts').hidden=true;
+  var pre={};(m.mentions||[]).forEach(function(e){var pr=personByEmail(e);if(pr)pre[e]=pr.name;});
+  var c=composer({cls:'fc-rc',value:m.body,picked:pre,placeholder:'Edit your comment...',button:'Save',cancel:function(){holder.remove();txt.hidden=false;box.querySelector('.fc-acts').hidden=false;},onSend:function(text,ms){return rpc('edit',{id:m.id,body:text,mentions:ms}).then(function(){return load(true);});}});
+  holder.append(c);box.append(holder);var ta=c.querySelector('textarea');if(ta){ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length);}
+ }
+ function composer(opts){
+  var wrap=el('div',opts.cls||'fc-comp-box'),ta=el('textarea');ta.placeholder=opts.placeholder;ta.maxLength=4000;if(opts.value)ta.value=opts.value;
+  var menu=el('div','fc-menu'),picked=opts.picked||{},row=el('div','fc-row'),hint=el('span','fc-hint','Type @ to ask someone. Ctrl+Enter to send.'),send=el('button','fc-btn',opts.button||'Send');send.type='button';
+  row.append(hint);if(opts.cancel){var cb=el('button','fc-btn ghost','Cancel');cb.type='button';cb.onclick=opts.cancel;row.append(cb);}row.append(send);wrap.append(menu,ta,row);
+  function updateMenu(){
+   var pos0=ta.selectionStart,before=ta.value.slice(0,pos0),m=/@([A-Za-z.\- ]{0,25})$/.exec(before);
+   if(!m){menu.classList.remove('on');return;}
+   var q=norm(m[1]),list=S.people.filter(function(p){return p.email!==(S.me&&S.me.email)&&(!q||norm(p.name).indexOf(q)>=0||p.email.indexOf(q)>=0);}).slice(0,8);
+   menu.innerHTML='';if(!list.length){menu.classList.remove('on');return;}
+   list.forEach(function(p,i){var o=el('div','fc-opt'+(i===0?' sel':''));o.append(el('span',null,p.name),el('small',null,(p.roles||[]).map(function(r){return r==='HEAD_HR'?'Head of HR':r==='C_SUITE'?'C-Suite':'HR Admin';}).join(', ')));
+    o.onmousedown=function(ev){ev.preventDefault();pick(p,m[0].length);};menu.append(o);});
+   menu.classList.add('on');menu._list=list;menu._len=m[0].length;
+  }
+  function pick(p,len){var pos0=ta.selectionStart,before=ta.value.slice(0,pos0-len),after=ta.value.slice(pos0);ta.value=before+'@'+p.name+' '+after;picked[p.email]=p.name;var c=(before+'@'+p.name+' ').length;ta.setSelectionRange(c,c);ta.focus();menu.classList.remove('on');}
+  ta.addEventListener('input',updateMenu);ta.addEventListener('click',updateMenu);
+  ta.addEventListener('keydown',function(e){
+   if(menu.classList.contains('on')&&(e.key==='Enter'||e.key==='Tab')&&menu._list&&menu._list[0]){e.preventDefault();pick(menu._list[0],menu._len);return;}
+   if(e.key==='Escape'&&menu.classList.contains('on')){e.stopPropagation();menu.classList.remove('on');return;}
+   if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();go();}
+  });
+  ta.addEventListener('blur',function(){setTimeout(function(){menu.classList.remove('on');},150);});
+  function go(){
+   var text=ta.value.trim();if(!text&&!opts.allowEmpty){toast('Write a comment first.');return;}
+   var ments=Object.keys(picked).filter(function(e){return text.indexOf('@'+picked[e])>=0;});
+   send.disabled=true;
+   Promise.resolve().then(function(){return opts.onSend(text,ments);}).then(function(){ta.value='';if(!opts.value)picked={};}).catch(function(e){toast(e.message);}).then(function(){send.disabled=false;});
+  }
+  send.onclick=go;
+  return wrap;
+ }
+ function mail(text,ments,rootAuthor,anchor,commentId){
+  var p=pos(),to={};if(!p)return;
+  ments.forEach(function(e){to[e]=1;});if(rootAuthor)to[rootAuthor]=1;
+  if(S.me)delete to[S.me.email];
+  Object.keys(to).forEach(function(e){
+   var pr=personByEmail(e),pg=pageFor(e);
+   var msg='Hi '+(pr?pr.name:'')+','+String.fromCharCode(10)+(S.me?S.me.name:'A colleague')+' commented on the '+label(p)+' competency framework'+(anchor?' ('+anchor+')':'')+':'+String.fromCharCode(10)+String.fromCharCode(10)+text+String.fromCharCode(10)+String.fromCharCode(10)+'Open the Competency Library, find the role, and reply on the same comment: '+(typeof APP_LINK!=='undefined'?APP_LINK:'');
+   try{if(typeof sendCMSemail==='function')sendCMSemail(e,'Comment on '+label(p)+' Competency Library',msg,commentId?{page:pg,params:{fc_role:S.pid,fc_comment:commentId}}:{page:pg});}catch(x){}
+  });
+ }
+
+ /* ===== Suggested edits ===== */
+ function words(s){return String(s||'').split(/\s+/).filter(Boolean);}
+ function diffHtml(oldT,newT){
+  var a=words(oldT),b=words(newT),n=a.length,m=b.length,L=[],i,j;
+  for(i=0;i<=n;i++){L.push(new Array(m+1).fill(0));}
+  for(i=n-1;i>=0;i--)for(j=m-1;j>=0;j--)L[i][j]=a[i]===b[j]?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
+  var out=[],x=0,y=0;
+  while(x<n&&y<m){
+   if(a[x]===b[y]){out.push({t:'same',w:a[x]});x++;y++;}
+   else if(L[x+1][y]>=L[x][y+1]){out.push({t:'del',w:a[x]});x++;}
+   else{out.push({t:'ins',w:b[y]});y++;}
+  }
+  while(x<n){out.push({t:'del',w:a[x++]});}while(y<m){out.push({t:'ins',w:b[y++]});}
+  var box=el('div','fc-diff');
+  out.forEach(function(o){var s=o.t==='same'?document.createTextNode(o.w+' '):el('span','fc-'+o.t,o.w);box.append(s);if(o.t!=='same')box.append(document.createTextNode(' '));});
+  return box;
+ }
+ function norm2(s){return String(s||'').replace(/\s+/g,' ').trim().toLowerCase();}
+ function isHrAdminPage(){return typeof APP!=='undefined'&&APP.currentRole==='hr'&&S.me&&(S.me.roles||[]).indexOf('HR_ADMIN')>=0;}
+ function sugCard(t){
+  var st=t.suggest_status||'pending',c=el('div','fc-sug fc-sug-'+st);
+  var h=el('div','fc-sug-h');h.append(el('b',null,'Suggested edit'),el('span','fc-sug-pill',st==='pending'?'Waiting for HR Admin':st==='accepted'?'Accepted':'Rejected'));
+  c.append(h,diffHtml(t.old_text,t.new_text));
+  if(st==='pending'){
+   var acts=el('div','fc-sug-acts');
+   if(isHrAdminPage()){
+    var ok=el('button','fc-btn','Accept');ok.type='button';var no=el('button','fc-btn ghost','Reject');no.type='button';
+    ok.onclick=function(){acceptSug(t,ok,no);};no.onclick=function(){rejectSug(t,ok,no);};acts.append(ok,no);
+   }else acts.append(el('span','fc-hint','Only HR Admin can accept or reject. Use Reply to discuss it.'));
+   c.append(acts);
+  }else c.append(el('div','fc-hint',(st==='accepted'?'Accepted by ':'Rejected by ')+(t.decided_by||'HR Admin')+' '+ago(t.decided_at)+(st==='accepted'?'. Applied to the role draft, republish to make it live.':'.')));
+  return c;
+ }
+ async function applyToDraft(t){
+  if(typeof fwRPC!=='function')throw Error('The draft service is not available on this page.');
+  var rev=await fwRPC('open',{position_id:S.pid});
+  if(!rev)rev=await fwRPC('start',{position_id:S.pid});
+  if(!rev||rev.state!=='Draft')throw Error('This role has a framework waiting for approval. Accept the suggestion after that decision.');
+  var target=norm2(t.old_text),items=rev.items||[],hit=items.filter(function(i){return norm2(i.text)===target;})[0];
+  if(!hit)throw Error('The original wording was not found in the draft. The experience may have changed. Edit it in Set Competencies.');
+  hit.text=t.new_text;
+  var res=await fwRPC('save',{id:rev.id,edit_number:rev.edit_number,items:items});
+  if(!res||res.state!=='Draft')throw Error('The draft could not be saved.');
+ }
+ function notifySug(t,verb){
+  var p=pos();if(!p||!t.author_email||(S.me&&t.author_email===S.me.email))return;
+  var NL=String.fromCharCode(10),pr=personByEmail(t.author_email);
+  var msg='Hi '+(pr?pr.name:'')+','+NL+(S.me?S.me.name:'HR Admin')+' '+verb+' your suggested edit on the '+label(p)+' competency framework ('+(t.comp_name||'')+').'+NL+NL+'Old: '+t.old_text+NL+'New: '+t.new_text+NL+NL+'Open the Competency Library to see it: '+(typeof APP_LINK!=='undefined'?APP_LINK:'');
+  try{if(typeof sendCMSemail==='function')sendCMSemail(t.author_email,'Suggested edit '+verb+': '+label(p)+' Competency Library',msg,{page:pageFor(t.author_email),params:{fc_role:S.pid,fc_comment:t.id}});}catch(x){}
+ }
+ async function acceptSug(t,ok,no){
+  if(!confirm('Apply this wording to a draft of '+label(pos())+'?'+String.fromCharCode(10)+String.fromCharCode(10)+'The published version stays live until you republish.'))return;
+  ok.disabled=true;no.disabled=true;
+  try{await applyToDraft(t);await rpc('decide',{id:t.id,decision:'accepted'});notifySug(t,'accepted');toast('Applied to the draft. Open Set Competencies to review and republish.');await load(true);}
+  catch(e){toast(e.message);ok.disabled=false;no.disabled=false;}
+ }
+ async function rejectSug(t,ok,no){
+  if(!confirm('Reject this suggested edit?'))return;
+  ok.disabled=true;no.disabled=true;
+  try{await rpc('decide',{id:t.id,decision:'rejected'});notifySug(t,'rejected');toast('Suggestion rejected.');await load(true);}
+  catch(e){toast(e.message);ok.disabled=false;no.disabled=false;}
+ }
+ function sugForm(p){
+  var f=S.focus,box=el('div','fc-sugform');
+  box.append(el('div','fc-sugform-h','Suggest an edit'),el('div','fc-hint','Change the wording below. HR Admin will accept or reject it.'));
+  var ta=el('textarea','fc-sugtext');ta.value=f.text;ta.maxLength=1500;ta.rows=4;box.append(ta);
+  var cancel=function(){S.suggest=false;renderPanel();};
+  box.append(composer({cls:'fc-rc',allowEmpty:true,placeholder:'Why this change? (optional) Type @ to ask someone...',button:'Suggest edit',cancel:cancel,
+   onSend:function(text,m){
+    var nt=ta.value.replace(/\s+/g,' ').trim();
+    if(!nt)throw Error('Write the new wording.');
+    if(norm2(nt)===norm2(f.text))throw Error('The new wording is the same as the current wording.');
+    return rpc('suggest',{position_id:p.id,exp_key:f.key,comp_name:f.comp,old_text:f.text,new_text:nt,body:text,mentions:m}).then(function(r){
+     mail('Suggested edit: '+nt+(text?String.fromCharCode(10)+String.fromCharCode(10)+'Reason: '+text:''),m,null,f.comp,r&&r.id);
+     S.suggest=false;S.tab='open';return load(true);});
+   }}));
+  return box;
+ }
+ function renderPanel(){
+  var pn=document.getElementById('fcPanel');if(!pn||!S.open)return;
+  var p=pos();if(!p){return;}
+  closeMenu();pn.innerHTML='';
+  var head=el('div','fc-head'),ht=el('div');ht.append(el('h3',null,'Comments'),el('p',null,label(p)));
+  var x=el('button','fc-x','Close');x.type='button';x.onclick=closePanel;head.append(ht,x);pn.append(head);
+  var tabs=el('div','fc-tabs'),open=openCount(),res=S.threads.length-open,mine=mineCount();
+  [['open','Open '+open],['resolved','Resolved '+res],['mine','Assigned to me '+mine],['all','All '+S.threads.length]].forEach(function(t){var b=el('button','fc-tab'+(S.tab===t[0]?' on':''),t[1]);b.type='button';b.onclick=function(){S.tab=t[0];renderPanel();};tabs.append(b);});
+  pn.append(tabs);
+  if(S.focus){var f=el('div','fc-focus');f.append(el('span',null,'Showing: '+(S.focus.comp?S.focus.comp+' - ':'')+S.focus.text.slice(0,70)+(S.focus.text.length>70?'...':'')));var cb=el('button',null,'Show all');cb.type='button';cb.onclick=function(){S.focus=null;S.suggest=false;renderPanel();};f.append(cb);pn.append(f);}
+  var list=el('div','fc-list');
+  var me=S.me&&S.me.email;
+  var shown=S.threads.filter(function(t){
+   if(S.focus&&t.exp_key!==S.focus.key)return false;
+   if(S.tab==='all')return true;if(S.tab==='open')return !t.resolved;if(S.tab==='resolved')return t.resolved;
+   return t.assigned_to===me&&!t.assigned_done;});
+  if(!shown.length)list.append(el('div','fc-empty',S.focus?(S.threads.some(function(t){return t.exp_key===S.focus.key;})?'No '+(S.tab==='open'?'open':S.tab==='resolved'?'resolved':'matching')+' comments on this experience. Use the tabs above to see the rest.':'No comments on this experience yet. Write the first one below.'):(S.tab==='open'?'No open comments. Everything is resolved.':S.tab==='mine'?'Nothing is assigned to you.':'Nothing here yet.')));
+  shown.forEach(function(t){
+   var box=el('div','fc-thread'+(t.resolved?' res':''));box.dataset.fcId=t.id;
+   if(t.comp_name)box.append(el('div','fc-comp',t.comp_name));
+   if(t.exp_snippet)box.append(el('div','fc-quote','"'+t.exp_snippet+'"'));
+   if(t.kind==='suggest')box.append(sugCard(t));
+   box.append(msgNode(t,true,t));
+   if(t.assigned_to){var as=el('div','fc-assign'+(t.assigned_done?' done':''));
+    as.append(document.createTextNode(t.assigned_done?'Done by '+(t.assigned_done_by||nameOf(t.assigned_to)):'Assigned to '+(t.assigned_name||nameOf(t.assigned_to))));
+    if(!t.assigned_done){var dn=el('button',null,'Mark done');dn.type='button';imp(dn,SMALL+';padding:1px 8px;border-radius:6px;border:1.5px solid #92400e;background:#fff;color:#92400e');dn.onclick=function(){rpc('done',{id:t.id}).then(function(){return load(true);}).catch(function(e){toast(e.message);});};as.append(dn);}
+    box.append(as);}
+   (t.replies||[]).forEach(function(r){box.append(msgNode(r,false,t));});
+   if(t.resolved)box.append(el('div','fc-resnote','Resolved by '+(t.resolved_by||'someone')+' '+ago(t.resolved_at)));
+   var acts=el('div','fc-acts'),rb=el('button','fc-link','Reply');rb.type='button';
+   var rv=el('button','fc-link '+(t.resolved?'':'g'),t.resolved?'Reopen':'Resolve');rv.type='button';
+   rv.onclick=function(){rpc(t.resolved?'reopen':'resolve',{id:t.id}).then(function(){return load(true);}).catch(function(e){toast(e.message);});};
+   var holder=el('div','fc-replybox');holder.hidden=true;
+   rb.onclick=function(){holder.hidden=!holder.hidden;if(!holder.hasChildNodes()){var c=composer({cls:'fc-rc',placeholder:'Reply, or type @ to ask someone...',button:'Reply',onSend:function(text,m){return rpc('reply',{parent_id:t.id,body:text,mentions:m}).then(function(){mail(text,m,t.author_email,t.comp_name,t.id);return load(true);});}});holder.append(c);}
+    var ta=holder.querySelector('textarea');if(ta&&!holder.hidden)ta.focus();};
+   acts.append(rb,rv);box.append(acts,holder);list.append(box);
+  });
+  pn.append(list);
+  if(S.focus&&S.suggest){pn.append(sugForm(p));}
+  else if(S.focus){
+   pn.append(composer({placeholder:'Add a comment on this experience. Type @ to ask someone...',button:'Comment',onSend:function(text,m){var f2=S.focus;return rpc('add',{position_id:p.id,exp_key:f2.key,comp_name:f2.comp,exp_snippet:f2.text.slice(0,160),body:text,mentions:m}).then(function(r){mail(text,m,null,f2.comp,r&&r.id);S.tab='open';return load(true);});}}));
+  }
+ }
+
+ /* Links to a single comment: ?fc_role=<role id>&fc_comment=<comment id> */
+ function readDeep(){try{var u=new URLSearchParams(location.search),r=u.get('fc_role'),c=u.get('fc_comment'),x=u.get('fc_exp');if(r&&(c||x))S.deep={role:r,comment:c||null,exp:x||null};}catch(e){}}
+ function cleanUrl(){try{var u=new URL(location.href);u.searchParams.delete('fc_role');u.searchParams.delete('fc_comment');u.searchParams.delete('fc_exp');history.replaceState(null,'',u.toString());}catch(e){}}
+ function tryOpenDeepRole(){
+  if(!S.deep)return;var p=pos();
+  if(p&&p.id===S.deep.role)return;
+  var sel=document.getElementById('fwPositionChoice');
+  if(!sel||!reviewerPage())return;
+  var has=Array.prototype.some.call(sel.options||[],function(o){return o.value===S.deep.role;});
+  if(!has){if(++S.deepTries>40){S.deep=null;}return;}
+  if(sel.value!==S.deep.role){sel.value=S.deep.role;if(typeof sel.onchange==='function')sel.onchange();}
+ }
+ function handleDeep(){
+  if(!S.deep||S.pid!==S.deep.role)return;
+  if(S.deep.exp){
+   var key=S.deep.exp,found=null;
+   document.querySelectorAll('#fwBody .competency-block .exp-item').forEach(function(r){if(!found&&rowInfo(r).key===key)found=r;});
+   if(!found){if(++S.deepTries>40){toast('That experience was not found.');S.deep=null;cleanUrl();}return;}
+   var sec=found.closest('.cla-content');if(sec&&sec.hidden){sec.hidden=false;var tg=sec.parentNode.querySelector('.cla-toggle');if(tg)tg.setAttribute('aria-expanded','true');}
+   found.scrollIntoView({block:'center'});found.style.setProperty('outline','3px solid #facc15','important');setTimeout(function(){found.style.removeProperty('outline');},3500);
+   var i3=rowInfo(found);S.focus={key:i3.key,comp:i3.comp,text:i3.text};S.tab='all';S.open=true;panel().classList.add('open');renderPanel();
+   S.deep=null;cleanUrl();return;
+  }
+  var t=S.threads.filter(function(x){return x.id===S.deep.comment;})[0];
+  S.focus=null;S.tab=t&&t.resolved?'resolved':'open';S.open=true;panel().classList.add('open');renderPanel();
+  if(t){var node=document.querySelector('#fcPanel .fc-thread[data-fc-id="'+t.id+'"]');if(node){node.classList.add('fc-hl');node.scrollIntoView({block:'center'});}}
+  else toast('That comment is no longer there.');
+  S.deep=null;cleanUrl();
+ }
+
+ function start(){
+  readDeep();
+  var root=document.getElementById('mainContent')||document.body,pending=false;
+  new MutationObserver(function(){if(pending)return;pending=true;setTimeout(function(){pending=false;try{
+   var p=pos();
+   if(p&&S.pid&&p.id!==S.pid){S.allowed=null;S.threads=[];S.focus=null;}
+   tryOpenDeepRole();decorate();
+  }catch(e){}},120);}).observe(root,{childList:true,subtree:true});
+  if(S.deep)setInterval(function(){try{tryOpenDeepRole();}catch(e){}},700);
+  decorate();
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
+})();
+</script>
+<!-- END: CMS FRAMEWORK COMMENTS V1 -->
+<!-- START: CMS FRAMEWORK PRESENCE V1 -->
+<style id="cms-framework-presence-style-v1">
+#fcPresence{display:inline-flex;align-items:center;gap:10px;margin:0 12px}
+#fcPresence .fcp-live{display:inline-flex;align-items:center;gap:7px;font-size:11.5px;font-weight:800;color:#047857;white-space:nowrap}
+#fcPresence .fcp-dot{width:9px;height:9px;border-radius:50%;background:#10b981;box-shadow:0 0 0 4px rgba(16,185,129,.25)}
+#fcPresence .fcp-avs{display:inline-flex;padding-left:8px}
+#fcPresence .fcp-av{width:32px;height:32px;border-radius:50%;color:#fff;font-weight:800;font-size:11.5px;display:inline-flex;align-items:center;justify-content:center;border:3px solid #fff;margin-left:-8px;box-sizing:border-box;cursor:default;font-family:inherit;line-height:1}
+#fcPresence .fcp-av.me{box-shadow:0 0 0 2px #4338ca}
+.fcp-chip{position:absolute;top:-1px;right:96px;z-index:3;color:#fff;font-size:10.5px;font-weight:800;line-height:1.3;padding:2px 9px;border-radius:0 0 8px 8px;pointer-events:none;font-family:inherit}
+</style>
+<script id="cms-framework-presence-v1">
+(function(){
+ 'use strict';
+ if(window.__cmsFrameworkPresenceV1)return;window.__cmsFrameworkPresenceV1=true;
+ var COLORS=['#8b5cf6','#10b981','#f59e0b','#ef4444','#06b6d4','#ec4899','#84cc16','#6366f1'];
+ var S={ch:null,pid:null,ready:false,state:{},myKey:null,sig:'',lastTrack:0,pendingTrack:null,hoverTimer:null};
+ function norm(s){return String(s||'').toLowerCase().replace(/\s+/g,' ').trim();}
+ function keyOf(s){var t=norm(s).slice(0,300),h=5381;for(var i=0;i<t.length;i++){h=((h<<5)+h+t.charCodeAt(i))|0;}return 'k'+(h>>>0).toString(16);}
+ function page(){return typeof APP!=='undefined'?APP.currentRole:'';}
+ function reviewerPage(){var p=page();return p==='hr'||p==='hohr'||p==='csuite';}
+ function roleLabel(){var p=page();return p==='hohr'?'Head of HR':p==='csuite'?'C-Suite':'HR Admin';}
+ function me(){return typeof APP!=='undefined'&&APP.user&&APP.user.email?APP.user:null;}
+ function pos(){return window.FW&&FW.position?FW.position:null;}
+ function initials(n){var p=String(n||'?').trim().split(/\s+/);return ((p[0]||'?')[0]+((p[1]||'')[0]||'')).toUpperCase();}
+ function colorFor(email){var h=0,s=String(email||'');for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return COLORS[Math.abs(h)%COLORS.length];}
+ function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+ function rowKey(row){
+  var block=row.closest('.competency-block'),nameEl=block&&(block.querySelector('.cla-toggle strong')||block.querySelector('.competency-header strong'));
+  var copy=row.querySelector('.cla-row-copy p')||row.querySelector('p');
+  var text=copy?copy.textContent.trim():row.textContent.trim();
+  return {key:keyOf((nameEl?nameEl.textContent:'')+'|'+text),text:text};
+ }
+ function libraryView(){
+  var body=document.getElementById('fwBody');
+  return !!(body&&reviewerPage()&&pos()&&pos().id&&body.querySelector('.competency-block')&&!body.querySelector('textarea[id^="fwt-"]'));
+ }
+ function leave(){
+  if(S.ch){try{_supabase.removeChannel(S.ch);}catch(e){}}
+  S.ch=null;S.pid=null;S.ready=false;S.state={};S.sig='';clearMarks();var x=document.getElementById('fcPresence');if(x)x.remove();
+ }
+ function join(pid){
+  var u=me();if(!u||!window._supabase||typeof _supabase.channel!=='function')return;
+  S.pid=pid;S.state={};
+  try{
+   var ch=_supabase.channel('cms-fw-presence-'+pid,{config:{presence:{key:String(u.email).toLowerCase()}}});
+   ch.on('presence',{event:'sync'},function(){S.state=ch.presenceState()||{};render();});
+   ch.subscribe(function(status){if(status==='SUBSCRIBED'){S.ready=true;track(true);}});
+   S.ch=ch;
+  }catch(e){S.ch=null;}
+ }
+ function track(force){
+  if(!S.ch||!S.ready)return;var u=me();if(!u)return;
+  var now=Date.now();
+  if(!force&&now-S.lastTrack<800){if(!S.pendingTrack)S.pendingTrack=setTimeout(function(){S.pendingTrack=null;track(true);},850);return;}
+  S.lastTrack=now;
+  try{S.ch.track({email:String(u.email).toLowerCase(),name:u.name||u.email,role:roleLabel(),exp:S.myKey||null,at:now});}catch(e){}
+ }
+ function peers(){
+  var out=[],u=me(),mine=u?String(u.email).toLowerCase():'';
+  Object.keys(S.state||{}).forEach(function(k){
+   var metas=S.state[k]||[],m=metas[metas.length-1];if(!m||!m.email)return;
+   out.push({email:String(m.email).toLowerCase(),name:m.name||m.email,role:m.role||'',exp:m.exp||null,me:String(m.email).toLowerCase()===mine});
+  });
+  out.sort(function(a,b){return (b.me?1:0)-(a.me?1:0)||String(a.name).localeCompare(String(b.name));});
+  return out;
+ }
+ function rowsByKey(){var map={};document.querySelectorAll('#fwBody .competency-block .exp-item').forEach(function(r){var i=rowKey(r);if(i.text)map[i.key]={row:r,text:i.text};});return map;}
+ function clearMarks(){document.querySelectorAll('.fcp-chip').forEach(function(x){x.remove();});document.querySelectorAll('[data-fcp]').forEach(function(r){r.removeAttribute('data-fcp');r.style.removeProperty('box-shadow');r.style.removeProperty('background-color');});}
+ function render(){
+  if(!libraryView()){var x0=document.getElementById('fcPresence');if(x0)x0.remove();clearMarks();return;}
+  var list=peers();
+  var sig=S.pid+'|'+list.map(function(p){return p.email+':'+(p.exp||'');}).join(',');
+  var holder=document.getElementById('fcPresence'),barNow=document.getElementById('fcBar');
+  if(sig===S.sig&&holder&&holder.isConnected&&(!barNow||holder.parentNode===barNow))return;
+  S.sig=sig;
+  if(!list.length){if(holder)holder.remove();clearMarks();return;}
+  if(holder&&barNow&&holder.parentNode!==barNow){holder.remove();holder=null;}
+  if(!holder){holder=el('span');holder.id='fcPresence';
+   var bar=document.getElementById('fcBar'),host=document.getElementById('fwBody');
+   var btn=bar&&Array.prototype.filter.call(bar.querySelectorAll('button'),function(b){return /open comments/i.test(b.textContent);})[0];
+   if(btn)bar.insertBefore(holder,btn);else if(bar)bar.append(holder);else if(host){var h3=host.querySelector('h3');if(h3&&h3.parentNode===host)h3.after(holder);else host.prepend(holder);}
+  }
+  holder.innerHTML='';
+  var map=rowsByKey();
+  var live=el('span','fcp-live');live.append(el('span','fcp-dot'),document.createTextNode(list.length+' viewing now'));
+  var avs=el('span','fcp-avs');
+  clearMarks();
+  list.forEach(function(p){
+   var c=colorFor(p.email),av=el('span','fcp-av'+(p.me?' me':''),initials(p.name));av.style.setProperty('background',c,'important');
+   var at=p.exp&&map[p.exp]?map[p.exp].text:'';
+   av.title=(p.me?'You':p.name)+(p.role?' ('+p.role+')':'')+(at?'. Looking at: '+at.slice(0,70)+(at.length>70?'...':''):'. Viewing this role');
+   avs.append(av);
+   if(!p.me&&p.exp&&map[p.exp]){
+    var row=map[p.exp].row;
+    row.setAttribute('data-fcp',p.email);
+    row.style.setProperty('box-shadow','inset 0 0 0 2px '+c,'important');
+    var chip=el('span','fcp-chip',p.name);chip.style.setProperty('background',c,'important');row.append(chip);
+   }
+  });
+  holder.append(live,avs);
+ }
+ function tick(){
+  if(!libraryView()){if(S.ch||document.getElementById('fcPresence'))leave();return;}
+  var pid=pos().id;
+  if(S.pid!==pid||!S.ch){leave();join(pid);}
+  render();
+ }
+ /* Track which experience this person is looking at. */
+ document.addEventListener('mouseover',function(e){
+  if(!S.ch||!e.target||!e.target.closest)return;
+  var row=e.target.closest('#fwBody .competency-block .exp-item');if(!row)return;
+  clearTimeout(S.hoverTimer);
+  S.hoverTimer=setTimeout(function(){var k=rowKey(row).key;if(k!==S.myKey){S.myKey=k;track(false);}},350);
+ });
+ document.addEventListener('focusin',function(e){
+  if(!S.ch||!e.target||!e.target.closest)return;
+  var row=e.target.closest('#fwBody .competency-block .exp-item');if(!row)return;
+  var k=rowKey(row).key;if(k!==S.myKey){S.myKey=k;track(false);}
+ });
+ document.addEventListener('visibilitychange',function(){if(!S.ch)return;if(document.hidden){var k=S.myKey;S.myKey=null;track(true);S.myKey=k;}else track(true);});
+ window.addEventListener('beforeunload',function(){leave();});
+ var timer=setInterval(tick,1200);
+ try{var root=document.getElementById('mainContent')||document.body;var pend=0;new MutationObserver(function(){if(pend)return;pend=setTimeout(function(){pend=0;tick();},150);}).observe(root,{childList:true,subtree:true});}catch(e){}
+ tick();
+})();
+</script>
+<!-- END: CMS FRAMEWORK PRESENCE V1 -->
 <!-- START: CMS EMPLOYEE 360 PROFILE V1 -->
 <style id="cms-employee-360-style-v1">
 /* Employee 360 only. Specific selectors override the app's shared button theme. */
