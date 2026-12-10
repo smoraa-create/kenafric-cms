@@ -5369,11 +5369,11 @@ function cmsEmailJsBackup(toEmail, subject, finalMessage) {
     .catch(function (err) { showToast('Email failed: ' + (err && err.text ? err.text : 'check settings')); });
 }
 
-function sendCMSemail(toEmail, subject, message, action) {
+function sendCMSemail(toEmail, subject, message, action, cc) {
   var finalMessage = cmsEmailLink(message, action, subject);
   var call;
   try {
-    call = _supabase.functions.invoke('send-notification', { body: { to: toEmail, subject: subject, message: finalMessage } });
+    call = _supabase.functions.invoke('send-notification', { body: { to: toEmail, subject: subject, message: finalMessage, cc: cc || [] } });
   } catch (e) {
     cmsEmailJsBackup(toEmail, subject, finalMessage);
     return;
@@ -42170,18 +42170,22 @@ body #mainContent #fwBody .cms-so-wrapped{gap:8px!important}
   else{h+=step(3,'wait','Waiting for '+who(it,true),'Critical role waiting for '+who(it));}
   return h;
  }
- function notifyHead(it){
+  function notifyHead(it){
   var pos=(FW&&FW.position)||{},name=String(pos.position||'a role').trim(),dep=String(pos.department||'').trim();
   _supabase.from('user_profiles').select('email').eq('role','HEAD_HR').then(function(q){
-   var list=((q&&q.data)||[]).map(function(x){return x.email;}).filter(Boolean);
+   var list=((q&&q.data)||[]).map(function(x){return x.email;}).filter(Boolean);var only=list.filter(function(e){return String(e).toLowerCase()==='jangoli@kenafricind.com';});if(only.length)list=only;
    if(!list.length){if(typeof showToast==='function')showToast('Recorded, but no Head of HR account was found to email.');return;}
-   var again=it&&it.requested&&it.requested.count>1;
-   list.forEach(function(to){
-    try{if(typeof sendCMSemail==='function')sendCMSemail(to,'Approval Needed: '+name+' Competency Framework','HR Admin has sent the '+name+' competency framework'+(dep?' ('+dep+')':'')+' to the Head of HR for approval. Open the Competency Library, find the role, and click Approve this role: '+(typeof APP_LINK!=='undefined'?APP_LINK:''),{page:'hohr-comp'});}catch(e){}
+   _supabase.from('user_profiles').select('email').eq('role','HR_ADMIN').then(function(r){
+    var skip={};list.forEach(function(e){skip[String(e).toLowerCase()]=1;});var cc=[];
+    ((r&&r.data)||[]).forEach(function(x){var k=String(x.email||'').toLowerCase();if(k&&!skip[k]){skip[k]=1;cc.push(x.email);}});
+    var SUBJ='Approval Needed: '+name+' Competency Framework';
+    var MSG='HR Admin has sent the '+name+' competency framework'+(dep?' ('+dep+')':'')+' to you for approval.'+((it&&it.critical)?'\n\nThis is a critical role, so it also needs C-Suite endorsement after you approve.':'')+'\n\nOpen the Competency Library, find the role, and click Approve this role: '+(typeof APP_LINK!=='undefined'?APP_LINK:'');
+    list.forEach(function(to){try{if(typeof sendCMSemail==='function')sendCMSemail(to,SUBJ,MSG,{page:'hohr-comp'},cc);}catch(e){}});
+    if(typeof showToast==='function')showToast('Sent to the Head of HR. '+(cc.length?'HR Admins were copied.':''));
    });
-   if(typeof showToast==='function')showToast('Sent to the Head of HR.');
   });
  }
+
  function paint(frame,it,roles){
   var oldR=frame.querySelectorAll('.cms-so-row');[].forEach.call(oldR,function(x){x.remove();});
   var pill=frame.querySelector('.cms-plum-position-status-v1');if(pill)pill.style.display='none';
@@ -42587,13 +42591,69 @@ body #mainContent #fwBody .cms-so-wrapped{gap:8px!important}
   var d=el('div','ar-bulk');d.append(el('span',null,ids.length+(ids.length===1?' role':' roles')+' selected.'),el('span','ar-sp'));
   var b=el('button','ar-btn',bulkLabel()+' ('+ids.length+')');b.type='button';b.onclick=function(){run(ids,S.sel[ids[0]],host);};d.append(b);bk.append(d);
  }
- function notifyHead(names){
+  function nice(s){
+  var keep={HR:1,ICT:1,IT:1,QA:1,PD:1,'R&D':1,CEO:1,CFO:1,COO:1,QSHE:1,NPD:1,NDP:1,SD:1,FD:1,KIL:1,KBBL:1,KML:1};
+  var small={OF:1,AND:1,THE:1,FOR:1,TO:1,IN:1};
+  return String(s||'').trim().split(/\s+/).map(function(w,i){
+   var bare=w.replace(/[(),]/g,'');
+   if(/^\(.*\)$/.test(w)||keep[bare])return w;
+   if(w==='&')return w;
+   if(w.length>1&&/&/.test(w))return w.toUpperCase();
+   if(small[bare]&&i>0)return w.toLowerCase();
+   return w.charAt(0).toUpperCase()+w.slice(1).toLowerCase();
+  }).join(' ');
+ }
+ function deptNice(s){
+  var x=String(s||'').replace(/\bAND\b/gi,'&').replace(/\s*&\s*/g,' & ').replace(/R\s&\sD/gi,'R&D').replace(/\s+/g,' ').trim();
+  return nice(x);
+ }
+ function notifyHead(names,info){
   _supabase.from('user_profiles').select('email').eq('role','HEAD_HR').then(function(q){
-   var list=((q&&q.data)||[]).map(function(x){return x.email;}).filter(Boolean);
+   var list=((q&&q.data)||[]).map(function(x){return x.email;}).filter(Boolean);var only=list.filter(function(e){return String(e).toLowerCase()==='jangoli@kenafricind.com';});if(only.length)list=only;
    if(!list.length){toast('Recorded, but no Head of HR account was found to email.');return;}
-   var many=names.length>1,subject='Approval Needed: '+(many?names.length+' Competency Frameworks':names[0]+' Competency Framework');
-   var msg='HR Admin has sent '+(many?names.length+' competency frameworks':'the '+names[0]+' competency framework')+' to the Head of HR for approval'+(many?': '+names.slice(0,30).join(', '):'')+'. Open the Competency Library, find the role, and click Approve: '+(typeof APP_LINK!=='undefined'?APP_LINK:'');
-   list.forEach(function(to){try{if(typeof sendCMSemail==='function')sendCMSemail(to,subject,msg,{page:'hohr-comp'});}catch(e){}});
+   _supabase.from('user_profiles').select('email').eq('role','HR_ADMIN').then(function(r){
+    var skip={};list.forEach(function(e){skip[String(e).toLowerCase()]=1;});var cc=[];
+    ((r&&r.data)||[]).forEach(function(x){var k=String(x.email||'').toLowerCase();if(k&&!skip[k]){skip[k]=1;cc.push(x.email);}});
+    var many=names.length>1,SUBJ='Approval Needed: '+(many?names.length+' Competency Frameworks':nice(names[0])+' Competency Framework');
+    var rows=(info&&info.length)?info:names.map(function(n){return {n:n,d:'',c:false};});
+    var groups={},order=[];
+    rows.forEach(function(x){var d=deptNice(x.d)||'Other';if(!groups[d]){groups[d]=[];order.push(d);}groups[d].push(x);});
+    order.sort();
+    var crit=rows.filter(function(x){return x.c;}).length;
+    var lines=['HR Admin has sent '+(many?'the competency frameworks below':'the competency framework below')+' to you for approval.'];
+    if(many){lines.push('##S|'+rows.length+'|roles to approve');lines.push('##S|'+order.length+'|'+(order.length===1?'department':'departments'));if(crit)lines.push('##S|'+crit+'|also need C-Suite endorsement after you approve|red');}
+    var n=0,size=lines.join('\n').length,cut=0;
+    order.forEach(function(d){
+     groups[d].sort(function(a,b){return String(a.n).localeCompare(String(b.n));});
+     var head='##H|'+d+'|'+groups[d].length+(groups[d].length===1?' role':' roles');
+     if(size+head.length>5000){cut+=groups[d].length;return;}
+     lines.push(head);size+=head.length;
+     groups[d].forEach(function(x){
+      var row='##R|'+(++n)+'|'+nice(x.n)+'|'+(x.c?'C-Suite':'');
+      if(size+row.length>5000){cut++;n--;return;}
+      lines.push(row);size+=row.length;
+     });
+    });
+    if(cut)lines.push('\n...and '+cut+' more '+(cut===1?'role':'roles')+'. Open the Competency Library to see them all.');
+    lines.push('\nOpen the Competency Library, find '+(many?'each role':'the role')+', and click Approve this role: '+(typeof APP_LINK!=='undefined'?APP_LINK:''));
+    var MSG=lines.join('\n');
+    list.forEach(function(to){try{if(typeof sendCMSemail==='function')sendCMSemail(to,SUBJ,MSG,{page:'hohr-comp'},cc);}catch(e){}});
+   });
+  });
+ }
+ function run(ids,act,host){
+  if(S.busy)return;
+  var label=act==='approve'?'approve':act==='endorse'?'endorse':'send to the Head of HR';
+  if(!confirm('Do you want to '+label+' '+ids.length+(ids.length===1?' role':' roles')+'?'))return;
+  S.busy=true;var ok=0,fail=0,names=[],info=[],last='';
+  var byId={},byIt={};S.items.forEach(function(x){byId[x.p.id]=x.p;byIt[x.p.id]=x.it;});
+  var chain=Promise.resolve();
+  ids.forEach(function(id){chain=chain.then(function(){return rpc(act,{position_id:id}).then(function(){ok++;names.push(String((byId[id]||{}).position||''));info.push({n:String((byId[id]||{}).position||''),d:String((byId[id]||{}).department||''),c:!!(byIt[id]||{}).critical});}).catch(function(e){fail++;last=e.message;});});});
+  chain.then(function(){
+   S.busy=false;S.sel={};
+   if(act==='request'&&ok)notifyHead(names,info);
+   toast(ok+(ok===1?' role done':' roles done')+(fail?'. '+fail+' not saved: '+last:'.'));
+   S.items=null;load(host,true);
   });
  }
  function run(ids,act,host){
@@ -50351,6 +50411,7 @@ function tableHTML(){
    r.cs=t?!!t.executive:!!r.prof.C_SUITE;
    if(!r.name)r.name=r.email;
    r.type=r.emp?'Employee':(r.lm||r.mgrOnly?'Director, not an employee':'Login only');
+   r.ikey=r.emp?String(r.empId).trim():'mail:'+r.email;
   });
   return Object.keys(map).map(function(k){return map[k];}).filter(function(r){return r.emp||r.lm||r.hr||r.hohr||r.cs||r.isMgr;}).sort(function(a,b){return a.name.localeCompare(b.name);});
  }
@@ -50382,7 +50443,7 @@ function tableHTML(){
   csuite:['Executive Overview','C-Suite','Group Snapshot','Companies & Departments','Succession & Critical Roles','Talent Pools','Development Plans','Competency Rankings','Competency Library','Monthly Reports']
  };
  var FILTERS=[['all','All',function(){return true;}],['mgr','Managers',function(r){return r.isMgr;}],['hr','HR Admin',function(r){return r.hr;}],['hohr','Head of HR',function(r){return r.hohr;}],['cs','C-Suite',function(r){return r.cs;}],['nologin','No login',function(r){return r.login==='none';}],['notemp','Not an employee',function(r){return !r.emp;}]];
- function selectable(r){return !!r.emp&&!!r.email&&(r.login==='none'||r.login==='invited');}
+ function selectable(r){return !!r.email&&(r.login==='none'||r.login==='invited');}
  function pickedRows(){return S.rows.filter(function(r){return S.picked[r.email];});}
  function visible(){
   var f=FILTERS.filter(function(x){return x[0]===S.filter;})[0][2],q=S.q.trim().toLowerCase();
@@ -50471,10 +50532,13 @@ function tableHTML(){
   try{var list=await uaRPC('search',{search:r.email});u=(list||[]).filter(function(x){return em(x.email)===r.email;})[0]||null;}catch(e){}
   if(S.sel!==r||!document.getElementById('ualPanel'))return;
   S.u=u;
-  var reviewer=u&&u.access?u.access.reviewer:(r.hr&&r.hohr?'BOTH':r.hr?'HR_ADMIN':r.hohr?'HEAD_HR':'NONE'),exec=u&&u.access?!!u.access.executive:r.cs;
+  var pend=[];
+  if(!u){try{var pq=await _supabase.rpc('cms_user_access_pending',{p_action:'list',p_data:{email:r.email}});if(!pq.error&&Array.isArray(pq.data))pend=pq.data;}catch(e){}}
+  S.pend=pend;
+  var reviewer=u&&u.access?u.access.reviewer:(pend.indexOf('HR_ADMIN')>=0&&pend.indexOf('HEAD_HR')>=0?'BOTH':pend.indexOf('HR_ADMIN')>=0?'HR_ADMIN':pend.indexOf('HEAD_HR')>=0?'HEAD_HR':'NONE'),exec=u&&u.access?!!u.access.executive:(pend.indexOf('C_SUITE')>=0);
   var curHr=(reviewer==='HR_ADMIN'||reviewer==='BOTH'),curHohr=(reviewer==='HEAD_HR'||reviewer==='BOTH');
   var protectedAdmin=!!(u&&u.access&&u.access.access_admin);
-  var noLogin=!u,cannot=!S.canManage,lock=(noLogin||protectedAdmin||cannot)?' disabled':'';
+  var noLogin=!u,cannot=!S.canManage,lock=(protectedAdmin||cannot)?' disabled':'';
   var hasAlways=!!r.prof.MANAGER;
   var mgrCtl='<select id="ualMgr"><option value="auto"'+(hasAlways?'':' selected')+'>Automatic, when they have a team</option><option value="always"'+(hasAlways?' selected':'')+'>Always on, even with no team</option></select>';
   var body=document.getElementById('ualPBody');
@@ -50487,12 +50551,12 @@ function tableHTML(){
    blk('C-Suite workspace',exec,'',AC_PAGES.csuite,'<label><input type="checkbox" id="ualCs"'+(exec?' checked':'')+lock+'> C-Suite access</label>')+
    '<p class="ual-bn" style="margin:8px 2px"><b>'+E(scopeText(r,curHr,curHohr,exec))+'</b></p>'+
    (cannot?'<div class="ual-note">Only the designated access administrator can change HR Admin, Head of HR and C-Suite. You can still set the Manager workspace.</div>':'')+
-   (noLogin?'<div class="ual-note">No login exists for this email yet, so HR Admin, Head of HR and C-Suite cannot be set until they have one. The Manager workspace setting applies once they sign in.</div>':'')+
+   (noLogin?'<div class="ual-note">No login exists for this email yet. HR Admin, Head of HR and C-Suite access you set here is saved now and starts the first time they sign in. The Manager workspace setting applies once they sign in..</div>':'')+
    (protectedAdmin?'<div class="ual-note">This is a protected administrator account. Its HR and C-Suite access cannot be changed here.</div>':'')+
    '<label class="ual-l" for="ualWhy">Reason for this change</label><textarea id="ualWhy" rows="3" maxlength="1000"></textarea>'+
    '<label class="ual-l" for="ualConf">Type the login email to confirm</label><input type="email" id="ualConf" autocomplete="off">'+
    '<div class="ual-acts"><button type="button" class="ual-go" data-ual-save="1">Review and save</button>'+
-   ((r.emp&&(r.login==='none'||r.login==='invited'))?'<button type="button" class="ual-no" data-ual-pinvite="1" style="background:#fff;border:1px solid #2563eb;color:#2563eb">'+(r.login==='invited'?'Resend invite':'Send invite')+'</button>':'')+
+   ((r.email&&(r.login==='none'||r.login==='invited'))?'<button type="button" class="ual-no" data-ual-pinvite="1" style="background:#fff;border:1px solid #2563eb;color:#2563eb">'+(r.login==='invited'?'Resend invite':'Send invite')+'</button>':'')+
    (r.isMgr?'<button type="button" class="ual-no" data-ual-prm="1" style="background:#fff;border:1px solid #dc2626;color:#dc2626">Remove manager access</button>':'')+'</div>';
  }
  async function save(btn){
@@ -50504,9 +50568,12 @@ function tableHTML(){
   var rev=hr&&hohr?'BOTH':hr?'HR_ADMIN':hohr?'HEAD_HR':'NONE';
   var mgrChanged=wantAlways!==hadAlways;
   var privChanged=!!u&&(rev!==u.access.reviewer||cs!==!!u.access.executive);
+  var pendSteps=[];
+  if(!u){var oP=S.pend||[];if(hr!==(oP.indexOf('HR_ADMIN')>=0))pendSteps.push([hr?'add':'remove','HR_ADMIN']);if(hohr!==(oP.indexOf('HEAD_HR')>=0))pendSteps.push([hohr?'add':'remove','HEAD_HR']);if(cs!==(oP.indexOf('C_SUITE')>=0))pendSteps.push([cs?'add':'remove','C_SUITE']);}
   var ch=[];
   if(mgrChanged)ch.push('Manager workspace: '+(wantAlways?'Always on':'Automatic'));
   if(privChanged)ch.push('Reviewer role: '+rev+', C-Suite: '+(cs?'Enabled':'Disabled'));
+  if(pendSteps.length)ch.push('Saved now, starts at first sign-in: '+pendSteps.map(function(x){return (x[0]==='add'?'add ':'remove ')+x[1];}).join(', '));
   if(!ch.length){toast('Nothing was changed.');return;}
   if(!confirm('Save these changes for '+r.email+'?\n\n'+ch.join('\n')))return;
   S.busy=true;btn.disabled=true;
@@ -50515,6 +50582,7 @@ function tableHTML(){
     var m=await _supabase.rpc('cms_set_manager_access',{p_email:r.email,p_on:wantAlways,p_reason:why});
     if(m.error)throw new Error(/find the function|does not exist|schema cache/i.test(m.error.message||'')?'The manager access step has not been installed in the database yet.':m.error.message);
    }
+   for(var pi=0;pi<pendSteps.length;pi++){var pr2=await _supabase.rpc('cms_user_access_pending',{p_action:pendSteps[pi][0],p_data:{email:r.email,role:pendSteps[pi][1],reason:why}});if(pr2.error)throw new Error(pr2.error.message);}
    if(privChanged){
     var oldHr=u.access.reviewer==='BOTH'||u.access.reviewer==='HR_ADMIN',oldHohr=u.access.reviewer==='BOTH'||u.access.reviewer==='HEAD_HR',exp=u.access,steps=[];
     if(hr!==oldHr)steps.push([hr?'add_role':'remove_role','HR_ADMIN']);
@@ -50530,12 +50598,12 @@ function tableHTML(){
  }
 
 async function resetOne(r){
-  if(S.busy||!r||!r.empId||!r.email)return;
+  if(S.busy||!r||!r.ikey||!r.email)return;
   var signed=r.login==='signed';
   if(!confirm((signed?'This person has already signed in. Their current password will stop working. ':'')+'Email a new temporary password to '+r.email+'?'))return;
   S.busy=true;
   try{
-   var o=await callFn({action:'reset',employee_ids:[String(r.empId).trim()],force:true});
+   var o=await callFn({action:'reset',employee_ids:[String(r.ikey).trim()],force:true});
    var x=(o.results||[])[0]||{};
    if(x.status!=='reset'||!x.password){toast('Could not issue a password: '+(x.error||x.status||'unknown'));return;}
    await welcome(r,x.password,true);toast('New temporary password emailed to '+r.email);
@@ -50548,13 +50616,13 @@ async function resetOne(r){
  function openMenu(btn){
   closeMenu();css();
   var email=btn.getAttribute('data-ual-menu'),r=S.rows.filter(function(x){return x.email===email;})[0];if(!r)return;
-  var can=!!r.emp&&(r.login==='none'||r.login==='invited');
+  var can=!!r.email&&(r.login==='none'||r.login==='invited');
   var label=r.login==='invited'?'Resend invite':'Send invite';
   var m=document.createElement('div');m.id='ualMenu';m.setAttribute('data-email',email);
   var h='';
   if(r.login==='signed')h+='<button type="button" data-ual-act="resetpw">Issue new temporary password<small>Already signed in</small></button>';
   else if(can)h+='<button type="button" data-ual-act="invite">'+label+'</button>';
-  else h+='<button type="button" disabled>'+label+'<small>'+(r.emp?'No email on file':'Needs an employee record')+'</small></button>';
+  else h+='<button type="button" disabled>'+label+'<small>'+'No email on file'+'</small></button>';
   h+='<button type="button" data-ual-act="manage">View and manage access</button>';
   h+=r.isMgr?'<button type="button" class="ual-red" data-ual-act="rmmgr">Remove manager access</button>':'<button type="button" disabled>Remove manager access<small>Not a manager</small></button>';
   m.innerHTML=h;document.body.appendChild(m);
@@ -50588,9 +50656,9 @@ async function resetOne(r){
    for(var i=0;i<fresh.length;i+=BATCH){
     var chunk=fresh.slice(i,i+BATCH);
     toast('Creating logins '+(i+1)+' to '+(i+chunk.length)+' of '+fresh.length+'...');
-    var out=await callFn({action:'create',employee_ids:chunk.map(function(r){return r.empId;})});
+    var out=await callFn({action:'create',employee_ids:chunk.map(function(r){return r.ikey;})});
     (out.results||[]).forEach(function(x){
-     var row=fresh.filter(function(r){return String(r.empId).trim()===String(x.employee_id).trim();})[0];
+     var row=fresh.filter(function(r){return String(r.ikey).trim()===String(x.employee_id).trim();})[0];
        if(x.status==='created'){rep.created++;if(row&&x.password){PW[String(x.employee_id).trim()]=x.password;toEmail.push(row);}else rep.failed.push((x.name||x.employee_id)+': login created but no temporary password came back. Deploy the new invite-login function.');}
      else if(x.status==='exists')rep.exists++;
      else if(x.status==='no_email')rep.noemail++;
@@ -50600,9 +50668,9 @@ async function resetOne(r){
    for(var k=0;k<again.length;k+=BATCH){
     var ch2=again.slice(k,k+BATCH);
     toast('Issuing temporary passwords '+(k+1)+' to '+(k+ch2.length)+' of '+again.length+'...');
-    var o2=await callFn({action:'reset',employee_ids:ch2.map(function(r){return r.empId;})});
+    var o2=await callFn({action:'reset',employee_ids:ch2.map(function(r){return r.ikey;})});
     (o2.results||[]).forEach(function(x){
-     var row=again.filter(function(r){return String(r.empId).trim()===String(x.employee_id).trim();})[0];
+     var row=again.filter(function(r){return String(r.ikey).trim()===String(x.employee_id).trim();})[0];
      if(x.status==='reset'&&x.password&&row){PW[String(x.employee_id).trim()]=x.password;toEmail.push(row);}
      else if(x.status==='already_active')rep.exists++;
      else rep.failed.push((x.name||x.employee_id)+': '+(x.error||x.status));
@@ -50610,7 +50678,7 @@ async function resetOne(r){
    }
    for(var j=0;j<toEmail.length;j++){
     toast('Sending email '+(j+1)+' of '+toEmail.length+'...');
-    try{await welcome(toEmail[j],PW[String(toEmail[j].empId).trim()]);rep.emailed++;try{_supabase.rpc('cms_log_invite',{p_email:toEmail[j].email,p_kind:fresh.indexOf(toEmail[j])>=0?'invite':'resend'});}catch(x){}}catch(e){rep.failed.push((toEmail[j].name||toEmail[j].email)+': email failed');}
+    try{await welcome(toEmail[j],PW[String(toEmail[j].ikey).trim()]);rep.emailed++;try{_supabase.rpc('cms_log_invite',{p_email:toEmail[j].email,p_kind:fresh.indexOf(toEmail[j])>=0?'invite':'resend'});}catch(x){}}catch(e){rep.failed.push((toEmail[j].name||toEmail[j].email)+': email failed');}
    }
   }catch(e){rep.failed.push(e.message);}
   finally{
@@ -53615,13 +53683,13 @@ fwInput(t.getAttribute('data-id'),'classification',v==='C'?CR:v==='I'?IM:VA);ren
     var p=prevNotify.apply(this,arguments);
     return Promise.resolve(p).then(function(v){pubPos=null;return v;},function(e){pubPos=null;throw e;});
   };
-  if(typeof prevSend==='function')window.sendCMSemail=function(to,subject,message,action){
+  if(typeof prevSend==='function')window.sendCMSemail=function(to,subject,message,action,cc){
     if(pubPos&&action&&(action.page==='hr-comp'||action.page==='mgr-comp'||action.page==='hohr-comp')){
       var params={};for(var k in (action.params||{}))params[k]=action.params[k];
       params.position_id=pubPos;
       action={page:action.page,params:params};
     }
-    return prevSend.call(this,to,subject,message,action);
+     return prevSend.call(this,to,subject,message,action,cc);
   };
 
   /* In-app lists that show "Published": make them open that position */
@@ -54113,9 +54181,11 @@ fwInput(t.getAttribute('data-id'),'classification',v==='C'?CR:v==='I'?IM:VA);ren
   return withManager?'mgr-setcomp':null;
  }
  function withPage(action,page){var a={};for(var k in (action||{}))a[k]=action[k];a.page=page;return a;}
- var prior=window.sendCMSemail;
- if(typeof prior!=='function')return;
- window.sendCMSemail=function(to,subject,message,action){
+ var priorBase=window.sendCMSemail,curCc;
+ var prior={call:function(self,to,subject,message,action){return priorBase.call(self,to,subject,message,action,curCc);},apply:function(self,args){return priorBase.apply(self,args);}};
+ if(typeof priorBase!=='function')return;
+ window.sendCMSemail=function(to,subject,message,action,cc){
+  curCc=cc;
   var self=this,args=arguments,s=String(subject||'').toLowerCase().trim();
   for(var i=0;i<HR_FIXED.length;i++){
    if(HR_FIXED[i][0].test(s))return prior.call(self,to,subject,message,withPage(action,HR_FIXED[i][1]));
