@@ -42348,7 +42348,7 @@ body #mainContent #fwBody .cms-so-wrapped{gap:8px!important}
  'use strict';
  if(window.__cmsAllRolesV1)return;
  window.__cmsAllRolesV1=true;
- var S={items:null,loading:false,filter:'all',level:'abs',lvSet:false,hidden:{},q:'',company:'',dept:'',sel:{},roles:null,at:0,busy:false,failed:0};
+ var S={pick:{},openPick:null,endorsers:null,items:null,loading:false,filter:'all',level:'abs',lvSet:false,hidden:{},q:'',company:'',dept:'',sel:{},roles:null,at:0,busy:false,failed:0};
  function cur(){try{return (APP&&APP.currentRole)||'';}catch(e){return '';}}
  function el(t,c,v){var x=document.createElement(t);if(c)x.className=c;if(v!=null)x.textContent=v;return x;}
  function dt(v){if(!v)return '';try{return new Date(v).toLocaleDateString('en-GB',{timeZone:'Africa/Nairobi',day:'numeric',month:'short'});}catch(e){return '';}}
@@ -42563,7 +42563,7 @@ body #mainContent #fwBody .cms-so-wrapped{gap:8px!important}
      all.checked=ids.every(function(x){return S.sel[x.p.id];});
      all.onchange=function(){ids.forEach(function(x){if(all.checked)S.sel[x.p.id]=action(x.it).a;else delete S.sel[x.p.id];});paintTable(host);};th0.append(all);}
     thead.append(th0);
-    ['Role','Department','Companies','Employees','Published','Sign-off',''].forEach(function(h){thead.append(el('th',null,h));});tb.append(thead);
+   ['Role','Department','Companies','Employees','Published','Sign-off'].concat(cur()==='hohr'?['Endorser']:[]).concat(['']).forEach(function(h){thead.append(el('th',null,h));});tb.append(thead);
     gl.forEach(function(x){
      var it=x.it,p=x.p,a=action(it),tr=el('tr');
      var c0=el('td');if(a&&!a.off){var cb=el('input');cb.type='checkbox';cb.checked=!!S.sel[p.id];cb.style.width='auto';cb.onchange=function(){if(cb.checked)S.sel[p.id]=a.a;else delete S.sel[p.id];paintBulk(host);};c0.append(cb);}
@@ -42575,9 +42575,9 @@ body #mainContent #fwBody .cms-so-wrapped{gap:8px!important}
      else{var eb=el('button','ar-emp');eb.type='button';eb.append(document.createTextNode('View '),el('i',null,String(emps.length)));if(!emps.length)eb.disabled=true;eb.onclick=function(){openEmp(p,emps);};c4.append(eb);}
      var c5=el('td');c5.append(pills(it));
      var c6=el('td');
-     if(a){var b=el('button','ar-btn'+(a.o?' o':''),a.t);b.type='button';if(a.off)b.disabled=true;b.onclick=function(){run([p.id],a.a,host);};c6.append(b);}
+     if(a){var b=el('button','ar-btn'+(a.o?' o':''),a.t);b.type='button';if(a.off)b.disabled=true;if(a.a==='approve'&&lvl(it)==='abs'&&!it.csuite_mapped&&!(S.pick[p.id]&&S.pick[p.id].length)){b.disabled=true;b.title='Choose who endorses this role first';}b.onclick=function(){run([p.id],a.a,host);};c6.append(b);}
      else if(done(it))c6.append(document.createTextNode('Complete'));
-     tr.append(c0,c1,el('td',null,String(p.department||'')),c3,c4,el('td',null,dt(it.published_at)||'-'),c5,c6);tb.append(tr);
+     tr.append(c0,c1,el('td',null,String(p.department||'')),c3,c4,el('td',null,dt(it.published_at)||'-'),c5);if(cur()==='hohr')tr.append(endCell(p,it,a,host));tr.append(c6);tb.append(tr);
     });
     wrap.append(tb);sec.append(wrap);
    }
@@ -42606,6 +42606,76 @@ body #mainContent #fwBody .cms-so-wrapped{gap:8px!important}
  function deptNice(s){
   var x=String(s||'').replace(/\bAND\b/gi,'&').replace(/\s*&\s*/g,' & ').replace(/R\s&\sD/gi,'R&D').replace(/\s+/g,' ').trim();
   return nice(x);
+ }
+ function endCell(p,it,a,host){
+  var td=el('td');
+  if(lvl(it)!=='abs')return td;
+  var pre=!!(a&&a.a==='approve'),post=!!it.hohr&&!it.csuite;
+  var saved=it.endorser?(it.endorser.emails||[it.endorser.email]).filter(Boolean):[];
+  if(!pre&&!post){if(it.csuite&&it.endorser)td.textContent=(it.endorser.names||[it.endorser.name]).filter(Boolean).join(', ');return td;}
+  if(!S.pick[p.id])S.pick[p.id]=saved.slice();
+  var chosen=S.pick[p.id],mapped=(it.csuite_names||[]).filter(Boolean);
+  var names=chosen.map(function(v){if(v==='*')return 'Any C-Suite member';var f=(S.endorsers||[]).filter(function(e){return e.email===v;})[0];return f?f.name:v;});
+  var label=chosen.length?names.join(', '):(it.csuite_mapped?'Mapped: '+mapped.join(', '):'Choose who endorses');
+  var wrap=el('div');wrap.style.position='relative';
+  var btn=el('button',null,label);btn.type='button';
+  btn.style.cssText='max-width:230px;text-align:left;padding:7px 10px;border:1.5px solid '+((!chosen.length&&!it.csuite_mapped)?'#f59e0b':'#cbd5e1')+';border-radius:8px;background:#fff;color:#0f172a;font-size:12px;font-weight:700;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';
+  btn.onclick=function(){S.openPick=(S.openPick===p.id?null:p.id);paintTable(host);};
+  wrap.append(btn);
+  if(S.openPick===p.id){
+   var pn=el('div');
+   pn.style.cssText='position:absolute;z-index:30;left:0;top:38px;width:290px;background:#fff;border:1px solid #cbd5e1;border-radius:12px;box-shadow:0 10px 30px rgba(15,23,42,.25);padding:8px';
+   var hint=el('div',null,'Tick one or more. Any one of them can endorse.');hint.style.cssText='font-size:11px;color:#64748b;padding:2px 8px 6px';pn.append(hint);
+   [{email:'*',name:'Any C-Suite member'}].concat(S.endorsers||[]).forEach(function(o){
+    var row=el('label');row.style.cssText='display:flex;gap:8px;align-items:center;padding:7px 8px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:700';
+    var cb=el('input');cb.type='checkbox';cb.style.width='auto';cb.checked=chosen.indexOf(o.email)>=0;
+    cb.onchange=function(){
+     var l=S.pick[p.id].slice();
+     if(cb.checked){if(o.email==='*')l=['*'];else l=l.filter(function(x){return x!=='*';}).concat([o.email]);}
+     else l=l.filter(function(x){return x!==o.email;});
+     S.pick[p.id]=l;paintTable(host);
+    };
+    var box=el('span');box.append(el('span',null,o.name||o.email));
+    if(o.email!=='*'){var sm=el('small',null,o.email);sm.style.cssText='display:block;color:#64748b;font-weight:500';box.append(sm);}
+    row.append(cb,box);pn.append(row);
+   });
+   var foot=el('div');foot.style.cssText='display:flex;gap:8px;justify-content:flex-end;margin-top:6px';
+   var dn=el('button',null,post?'Close':'Done');dn.type='button';dn.style.cssText='padding:7px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;font-weight:700;cursor:pointer';
+   dn.onclick=function(){S.openPick=null;if(post)delete S.pick[p.id];paintTable(host);};
+   foot.append(dn);
+   if(post){
+    var sv=el('button',null,'Save endorsers');sv.type='button';sv.style.cssText='padding:7px 14px;border-radius:8px;border:0;background:#4338ca;color:#fff;font-weight:800;cursor:pointer';
+    sv.onclick=function(){
+     var l=S.pick[p.id].slice(),added=l.filter(function(x){return saved.indexOf(x)<0;});
+     rpc('assign',{position_id:p.id,endorser_emails:l}).then(function(){
+      toast(l.length?'Endorsers saved.':'Endorsers cleared. The C-Suite Mapping applies.');
+      if(added.length)notifyEndorser(p.id,added);
+      S.openPick=null;delete S.pick[p.id];S.items=null;load(host,true);
+     }).catch(function(e){toast('Not saved: '+e.message);});
+    };
+    foot.append(sv);
+   }
+   pn.append(foot);wrap.append(pn);
+  }
+  td.append(wrap);return td;
+ }
+ function rpcRun(act,id){
+  var d={position_id:id},l=S.pick[id]||[];
+  if(act==='approve'&&l.length)d.endorser_emails=l.slice();
+  return rpc(act,d).then(function(r){if(act==='approve'){if(d.endorser_emails)notifyEndorser(id,d.endorser_emails);delete S.pick[id];}return r;});
+ }
+ function notifyEndorser(id,list){
+  if(!list||!list.length||!S.items)return;
+  var p=null;S.items.forEach(function(x){if(x.p.id===id)p=x.p;});if(!p)return;
+  var to=list.indexOf('*')>=0?(S.endorsers||[]).map(function(e){return e.email;}):list.slice();
+  if(!to.length)return;
+  _supabase.from('user_profiles').select('email,role').in('role',['HR_ADMIN','HEAD_HR']).then(function(q){
+   var skip={},cc=[];to.forEach(function(e){skip[String(e).toLowerCase()]=1;});
+   ((q&&q.data)||[]).forEach(function(x){var k=String(x.email||'').toLowerCase();if(k&&!skip[k]){skip[k]=1;cc.push(x.email);}});
+   var by=(typeof APP!=='undefined'&&APP.user&&(APP.user.name||APP.user.email))||'The Head of HR',nm=nice(p.position),NL=String.fromCharCode(10);
+   var MSG=by+' has approved the '+nm+' competency framework and chose you to endorse it as C-Suite.'+NL+'##S|1|role waiting for your endorsement|red'+NL+'##H|'+deptNice(p.department)+'|1 role'+NL+'##R|1|'+nm+'|C-Suite'+NL+NL+'Open the Competency Library, find the role, and click Endorse: '+(typeof APP_LINK!=='undefined'?APP_LINK:'');
+   to.forEach(function(e){try{if(typeof sendCMSemail==='function')sendCMSemail(e,'Endorsement Needed: '+nm+' Competency Framework',MSG,{page:'cs-comp'},cc);}catch(x){}});
+  });
  }
  function notifyHead(names,info){
   _supabase.from('user_profiles').select('email').eq('role','HEAD_HR').then(function(q){
@@ -42648,7 +42718,7 @@ body #mainContent #fwBody .cms-so-wrapped{gap:8px!important}
   S.busy=true;var ok=0,fail=0,names=[],info=[],last='';
   var byId={},byIt={};S.items.forEach(function(x){byId[x.p.id]=x.p;byIt[x.p.id]=x.it;});
   var chain=Promise.resolve();
-  ids.forEach(function(id){chain=chain.then(function(){return rpc(act,{position_id:id}).then(function(){ok++;names.push(String((byId[id]||{}).position||''));info.push({n:String((byId[id]||{}).position||''),d:String((byId[id]||{}).department||''),c:!!(byIt[id]||{}).critical});}).catch(function(e){fail++;last=e.message;});});});
+  ids.forEach(function(id){chain=chain.then(function(){return rpcRun(act,id).then(function(){ok++;names.push(String((byId[id]||{}).position||''));info.push({n:String((byId[id]||{}).position||''),d:String((byId[id]||{}).department||''),c:!!(byIt[id]||{}).critical});}).catch(function(e){fail++;last=e.message;});});});
   chain.then(function(){
    S.busy=false;S.sel={};
    if(act==='request'&&ok)notifyHead(names,info);
@@ -42663,7 +42733,7 @@ body #mainContent #fwBody .cms-so-wrapped{gap:8px!important}
   S.busy=true;var ok=0,fail=0,names=[],last='';
   var byId={};S.items.forEach(function(x){byId[x.p.id]=x.p;});
   var chain=Promise.resolve();
-  ids.forEach(function(id){chain=chain.then(function(){return rpc(act,{position_id:id}).then(function(){ok++;names.push(String((byId[id]||{}).position||''));}).catch(function(e){fail++;last=e.message;});});});
+  ids.forEach(function(id){chain=chain.then(function(){return rpcRun(act,id).then(function(){ok++;names.push(String((byId[id]||{}).position||''));}).catch(function(e){fail++;last=e.message;});});});
   chain.then(function(){
    S.busy=false;S.sel={};
    if(act==='request'&&ok)notifyHead(names);
@@ -42673,7 +42743,7 @@ body #mainContent #fwBody .cms-so-wrapped{gap:8px!important}
  }
  function load(host,force){
   if(S.loading)return;var P=pos();if(!P.length)return;
-  S.loading=true;render(host);
+  S.loading=true;if(cur()==='hohr'&&!S.endorsers){rpc('endorsers',{}).then(function(d){S.endorsers=d||[];if(S.items&&host.isConnected)paintTable(host);}).catch(function(){S.endorsers=[];});}render(host);
   rpc('status',{position_ids:P.map(function(p){return p.id;}).slice(0,200)}).then(function(d){
    S.loading=false;
    if(!d||!d.allowed){S.items=null;S.denied=true;host.remove();var a=document.querySelector('#cmsLibraryBrowserV1 .clo2-activity');if(a)a.classList.remove('ar-hidden');return;}
