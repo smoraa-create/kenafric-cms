@@ -50632,10 +50632,11 @@ function tableHTML(){
   var h='<div id="ualRoot"><div class="card"><h2 style="color:#312e81;margin:0">Access Center</h2><p class="ual-sub">Invite people to sign in and decide what each person can open.</p>'+
    S.notes.map(function(n){return '<div class="ual-note">'+E(n)+'</div>';}).join('')+
    '<div class="ual-cards" id="ualCards">'+cardsHtml()+'</div>'+
+   '<div id="ualExt">'+extHtml()+'</div>'+
    '<div class="ual-note" style="background:#f8fafc;border-color:#e2e8f0;color:#475569"><b>How to read Login:</b> No login means no account exists. Login exists, no invite on record means an account is there but the CMS never recorded emailing it. Invite emailed means the CMS sent the email on that date. <b>Nothing is sent automatically</b>: an email goes out only when you press Send invite or Send invitations.</div>'+
    '<div class="ual-tools"><input id="ualQ" type="search" placeholder="Search name or email" value="'+E(S.q)+'"><select id="ualCo" class="ual-co">'+coOpts+'</select><button type="button" class="ual-btn ual-out" data-ual-classic="1">Classic view and history</button></div>'+
    '<div class="ual-pills" id="ualPills">'+pillsHtml()+'</div><div class="ual-bar" id="ualBar">'+barHtml()+'</div><div id="ualTable">'+tableHtml()+'</div></div></div>';
-  setContent(h);
+  setContent(h);extLoad();
  }
  function closePanel(){var p=document.getElementById('ualPanel');if(p)p.remove();S.sel=null;S.u=null;}
  function scopeText(r,hr,hohr,cs){
@@ -50843,6 +50844,122 @@ async function resetOne(r){
   }catch(e){toast(e.message);btn.disabled=false;}
   finally{S.busy=false;}
  }
+ var X={rows:null,form:false,busy:false,err:''};
+ function xRPC(a,d){return _supabase.rpc('cms_external_access',{p_action:a,p_data:d||{}}).then(function(q){if(q.error)throw new Error(/could not find|schema cache|does not exist/i.test(q.error.message||'')?'Run Step115 (External users) in Supabase first.':q.error.message);return q.data;});}
+ function xDate(s){try{return new Date(s+'T00:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});}catch(e){return s;}}
+ function xIso(d){var m=d.getMonth()+1,dd=d.getDate();return d.getFullYear()+'-'+(m<10?'0':'')+m+'-'+(dd<10?'0':'')+dd;}
+ var X_ROLES=[['EMPLOYEE','Employee pages'],['MANAGER','Manager pages'],['HR_ADMIN','HR Admin pages'],['HEAD_HR','Head of HR pages'],['C_SUITE','C-Suite pages']];
+ function xForm(){
+  var end=new Date();end.setDate(end.getDate()+30);
+  var inp='width:100%;padding:9px 10px;border:1.5px solid #cbd5e1;border-radius:9px;font-size:14px;box-sizing:border-box';
+  var h='<div style="margin-top:14px;padding:16px;border:1.5px solid #a5b4fc;border-radius:14px;background:#f8faff">'+
+   '<div class="ual-note" style="background:#fffbeb;border-color:#fde68a;color:#92400e;margin:0 0 12px"><b>Before you add anyone:</b> these pages show real staff names, scores and plans. HR Admin pages can also change data. Get written approval from the Head of HR, and keep the end date short. Access stops automatically on that date.</div>'+
+   '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">'+
+   '<div><label class="ual-l">Full name</label><input id="xName" type="text" style="'+inp+'" placeholder="e.g. Hitesh Patel"></div>'+
+   '<div><label class="ual-l">Email (any company)</label><input id="xEmail" type="email" style="'+inp+'" placeholder="name@theircompany.com"></div>'+
+   '<div><label class="ual-l">Access ends on</label><input id="xEnd" type="date" value="'+xIso(end)+'" style="'+inp+'"></div>'+
+   '<div><label class="ual-l">Reason</label><input id="xNote" type="text" style="'+inp+'" placeholder="e.g. System review approved by Head of HR"></div></div>'+
+   '<label class="ual-l">Pages they can open</label><div style="display:flex;flex-wrap:wrap;gap:8px 18px">'+
+   X_ROLES.map(function(r){return '<label style="display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600"><input type="checkbox" data-x-role="'+r[0]+'" checked style="width:18px;height:18px"> '+E(r[1])+'</label>';}).join('')+'</div>'+
+   '<div class="ual-acts" style="margin-top:14px"><button type="button" class="ual-btn" data-ual-xgo="1">Create login and email password</button><button type="button" class="ual-btn ual-out" data-ual-xcancel="1">Cancel</button></div></div>';
+  return h;
+ }
+ function extHtml(){
+  var h='<div class="card" style="margin:14px 0;border:1.5px solid #c7d2fe"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><h3 style="margin:0;color:#312e81">External reviewers</h3><div class="ual-sub" style="margin:2px 0 0">People outside Kenafric who can sign in for a limited time. They are not in the staff list.</div></div><button type="button" class="ual-btn" data-ual-xadd="1">'+(X.form?'Close form':'Add external user')+'</button></div>';
+  if(X.err)h+='<div class="ual-note" style="margin-top:10px;background:#fef2f2;border-color:#fecaca;color:#991b1b">'+E(X.err)+'</div>';
+  if(X.form)h+=xForm();
+  if(X.rows===null)h+='<p style="color:#64748b;margin:12px 0 0">Loading...</p>';
+  else if(!X.rows.length)h+='<p style="color:#64748b;margin:12px 0 0">No external users yet.</p>';
+  else{
+   h+='<div class="ual-wrap" style="margin-top:12px"><table><thead><tr><th>Name</th><th>Pages</th><th>Access ends</th><th>Login</th><th>Actions</th></tr></thead><tbody>';
+   X.rows.forEach(function(r){
+    var days=Math.ceil((new Date(r.expires_on+'T00:00:00')-new Date())/86400000);
+    var endTag='<span class="ual-tag '+(days<=3?'ual-a':'ual-g')+'">'+E(xDate(r.expires_on))+(days>=0?' ('+days+' day'+(days===1?'':'s')+')':'')+'</span>';
+    var lg=r.login==='signed'?'<span class="ual-tag ual-g">Signed in</span>':r.login==='invited'?'<span class="ual-tag ual-b">Login created, not signed in</span>':'<span class="ual-tag ual-a">No login yet</span>';
+    var chips=(r.roles||[]).map(function(x){var f=X_ROLES.filter(function(y){return y[0]===x;})[0];return '<span class="ual-chip">'+E(f?f[1].replace(' pages',''):x)+'</span>';}).join('');
+    h+='<tr data-xemail="'+E(r.email)+'"><td><div style="font-weight:700">'+E(r.name)+'</div><div style="font-size:12px;color:#64748b">'+E(r.email)+'</div><div style="font-size:12px;color:#64748b">'+E(r.note||'')+'</div></td><td>'+chips+'</td><td>'+endTag+'</td><td>'+lg+'</td>'+
+     '<td style="white-space:nowrap"><button type="button" class="ual-btn ual-out" data-ual-xre="'+E(r.email)+'">Send password again</button> <button type="button" class="ual-btn ual-out" data-ual-xext="'+E(r.email)+'">Extend 14 days</button> <button type="button" class="ual-btn ual-out" style="color:#b91c1c;border-color:#fca5a5" data-ual-xrm="'+E(r.email)+'">Remove</button></td></tr>';
+   });
+   h+='</tbody></table></div>';
+  }
+  return h+'</div>';
+ }
+ function extPaint(){var h=document.getElementById('ualExt');if(h)h.innerHTML=extHtml();}
+ async function extLoad(){
+  try{X.rows=await xRPC('list');if(!Array.isArray(X.rows))X.rows=[];X.err='';}
+  catch(e){X.rows=[];X.err=e.message;}
+  extPaint();
+ }
+ function xVal(id){var n=document.getElementById(id);return n?String(n.value||'').trim():'';}
+ async function xSendLogin(name,email,reset){
+  var out=await callFn({action:reset?'reset':'create',employee_ids:['mail:'+email],force:true});
+  var res=(out.results||[])[0]||{};
+  if(res.status==='no_login'){out=await callFn({action:'create',employee_ids:['mail:'+email]});res=(out.results||[])[0]||{};reset=false;}
+  if(res.status==='exists'&&!reset){out=await callFn({action:'reset',employee_ids:['mail:'+email],force:true});res=(out.results||[])[0]||{};reset=true;}
+  if((res.status==='created'||res.status==='reset')&&res.password){
+   await xRPC('finalize',{email:email});
+   await welcome({name:name,email:email},res.password,reset);
+   return true;
+  }
+  throw new Error(res.error||res.status||'The login was not created');
+ }
+ async function xGo(btn){
+  if(X.busy)return;
+  var name=xVal('xName'),email=xVal('xEmail').toLowerCase(),end=xVal('xEnd'),note=xVal('xNote');
+  var roles=[].slice.call(document.querySelectorAll('[data-x-role]')).filter(function(c){return c.checked;}).map(function(c){return c.getAttribute('data-x-role');});
+  if(name.length<2){toast('Enter their name.');return;}
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){toast('Enter a valid email.');return;}
+  if(!end){toast('Choose the date access ends.');return;}
+  if(!roles.length){toast('Tick at least one set of pages.');return;}
+  if(note.length<5){toast('Write a short reason (at least 5 characters).');return;}
+  if(!confirm('Create a login for '+name+' ('+email+')?\n\nAccess ends on '+xDate(end)+'.\nA temporary password will be emailed to them now.'))return;
+  X.busy=true;btn.disabled=true;X.err='';
+  try{
+   await xRPC('add',{email:email,name:name,expires_on:end,note:note,roles:roles});
+   await xSendLogin(name,email,false);
+   toast('Login created and password emailed to '+email+'.');
+   X.form=false;
+  }catch(e){X.err=e.message;toast(e.message);}
+  finally{X.busy=false;}
+  await extLoad();
+ }
+ async function xAgain(email){
+  if(X.busy)return;
+  var r=(X.rows||[]).filter(function(x){return x.email===email;})[0];if(!r)return;
+  if(!confirm('Issue a new temporary password to '+r.name+' ('+email+') and email it?'))return;
+  X.busy=true;X.err='';
+  try{await xSendLogin(r.name,email,true);toast('New password emailed to '+email+'.');}
+  catch(e){X.err=e.message;toast(e.message);}
+  finally{X.busy=false;}
+  await extLoad();
+ }
+ async function xExtend(email){
+  if(X.busy)return;X.busy=true;X.err='';
+  try{await xRPC('extend',{email:email,days:14});toast('Access extended by 14 days.');}
+  catch(e){X.err=e.message;toast(e.message);}
+  finally{X.busy=false;}
+  await extLoad();
+ }
+ async function xRemove(email){
+  if(X.busy)return;
+  var r=(X.rows||[]).filter(function(x){return x.email===email;})[0];if(!r)return;
+  if(!confirm('Remove all CMS access for '+r.name+' ('+email+')?\n\nTheir login is blocked and every page is closed to them.'))return;
+  X.busy=true;X.err='';
+  try{await xRPC('remove',{email:email});toast('Access removed for '+email+'.');}
+  catch(e){X.err=e.message;toast(e.message);}
+  finally{X.busy=false;}
+  await extLoad();
+ }
+ document.addEventListener('click',function(e){
+  var t=e.target;if(!t||!t.closest||!document.getElementById('ualExt'))return;
+  var b;
+  if(t.closest('[data-ual-xadd]')){X.form=!X.form;extPaint();return;}
+  if(t.closest('[data-ual-xcancel]')){X.form=false;extPaint();return;}
+  if((b=t.closest('[data-ual-xgo]'))){xGo(b);return;}
+  if((b=t.closest('[data-ual-xre]'))){xAgain(b.getAttribute('data-ual-xre'));return;}
+  if((b=t.closest('[data-ual-xext]'))){xExtend(b.getAttribute('data-ual-xext'));return;}
+  if((b=t.closest('[data-ual-xrm]'))){xRemove(b.getAttribute('data-ual-xrm'));return;}
+ });
  uaOpen=async function(){
   if(!eligible()){toast('Open User Access from HR Admin or Head of HR.');return;}
   css();
@@ -61118,6 +61235,64 @@ function fixOne(el,fs0){
  }
  var old=srRender;
  srRender=function(s){var r=old.apply(this,arguments);try{decorate(s);}catch(e){}return r;};
+})();
+</script>
+<script id="cms-external-lock-v1">
+/* CMS EXTERNAL LOCK V1. Extra restrictions for external reviewers only. Staff are not affected. Paste after the block-view-source script, above </body>. */
+(function(){
+ 'use strict';
+ var on=false,checked='',blurOn=false;
+ function typing(t){return !!(t&&t.closest&&t.closest('input,textarea,[contenteditable="true"],select'));}
+ function say(msg){
+  var o=document.getElementById('cmsExtMsg');
+  if(!o){o=document.createElement('div');o.id='cmsExtMsg';o.style.cssText='position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:2147483647;background:#7f1d1d;color:#fff;padding:10px 18px;border-radius:10px;font:700 14px system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.35)';document.body.appendChild(o);}
+  o.textContent=msg;o.style.display='block';clearTimeout(say.t);say.t=setTimeout(function(){o.style.display='none';},2200);
+ }
+ function watermark(email){
+  var old=document.getElementById('cmsExtMark');if(old)old.remove();
+  var safe=String(email).replace(/[&<>"]/g,'');
+  var svg='<svg xmlns="http://www.w3.org/2000/svg" width="420" height="220"><text x="20" y="120" font-family="Arial" font-size="17" font-weight="700" fill="#0f172a" fill-opacity="0.09" transform="rotate(-24 20 120)">'+safe+' | Kenafric CMS | Confidential</text></svg>';
+  var d=document.createElement('div');d.id='cmsExtMark';
+  d.style.cssText='position:fixed;inset:0;z-index:2147483646;pointer-events:none;background-image:url("data:image/svg+xml;utf8,'+encodeURIComponent(svg)+'");background-repeat:repeat';
+  document.body.appendChild(d);
+ }
+ function css(){
+  if(document.getElementById('cmsExtCss'))return;
+  var s=document.createElement('style');s.id='cmsExtCss';
+  s.textContent='body.cms-ext *:not(input):not(textarea):not([contenteditable="true"]){-webkit-user-select:none!important;user-select:none!important}'+
+   '@media print{body.cms-ext *{display:none!important}body.cms-ext::before{content:"Printing is not allowed for external reviewers.";display:block;font:700 18px system-ui;padding:40px}}'+
+   'body.cms-ext.cms-ext-blur>*:not(#cmsExtMsg){filter:blur(18px)!important}';
+  document.head.appendChild(s);
+ }
+ function activate(email){
+  if(on)return;on=true;css();document.body.classList.add('cms-ext');watermark(email);
+ }
+ document.addEventListener('copy',function(e){if(on&&!typing(e.target)){e.preventDefault();try{e.clipboardData.setData('text/plain','');}catch(x){}say('Copying is not allowed.');}},true);
+ document.addEventListener('cut',function(e){if(on&&!typing(e.target))e.preventDefault();},true);
+ document.addEventListener('dragstart',function(e){if(on)e.preventDefault();},true);
+ document.addEventListener('contextmenu',function(e){if(on&&!typing(e.target))e.preventDefault();},true);
+ document.addEventListener('keydown',function(e){
+  if(!on)return;
+  var k=String(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey;
+  var block=(c&&['u','s','p','c','x','a'].indexOf(k)>=0&&!typing(e.target))||(c&&e.shiftKey&&['i','j','c','k'].indexOf(k)>=0)||k==='f12'||k==='printscreen';
+  if(block){e.preventDefault();e.stopPropagation();if(k==='printscreen')snap();else say('Not allowed for external reviewers.');}
+ },true);
+ document.addEventListener('keyup',function(e){if(on&&String(e.key).toLowerCase()==='printscreen'){snap();}},true);
+ function snap(){try{var p=navigator.clipboard.writeText('');if(p&&p.catch)p.catch(function(){});}catch(x){}say('Screenshots are not allowed.');}
+ window.addEventListener('beforeprint',function(){if(on)say('Printing is not allowed.');});
+ window.addEventListener('blur',function(){if(on){document.body.classList.add('cms-ext-blur');blurOn=true;}});
+ window.addEventListener('focus',function(){if(blurOn){document.body.classList.remove('cms-ext-blur');blurOn=false;}});
+ document.addEventListener('visibilitychange',function(){if(on&&document.hidden){document.body.classList.add('cms-ext-blur');blurOn=true;}else if(blurOn&&!document.hidden){document.body.classList.remove('cms-ext-blur');blurOn=false;}});
+ async function check(){
+  try{
+   var email=(typeof APP!=='undefined'&&APP.user&&APP.user.email)?String(APP.user.email).toLowerCase():'';
+   if(!email||email===checked||typeof _supabase==='undefined')return;
+   checked=email;
+   var q=await _supabase.rpc('cms_am_external');
+   if(!q.error&&q.data===true)activate(email);
+  }catch(e){}
+ }
+ setInterval(check,2000);check();
 })();
 </script>
 </body>
